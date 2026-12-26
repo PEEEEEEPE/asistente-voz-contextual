@@ -25,13 +25,20 @@ static class Actions
         clic <x> <y>
         esperar <segundos>
         Encadena con ";" o " y luego ".
+        buscar <algo>  |  buscar en youtube <algo>
+        subir volumen  |  bajar volumen  |  silenciar
+        captura
+        minimizar  |  cerrar <ventana, o nada para la actual>
         ia <pedido libre>   (opcional, ver README)
         """;
 
     static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["bloc de notas"] = "notepad", ["block de notas"] = "notepad", ["calculadora"] = "calc", ["explorador"] = "explorer",
-        ["paint"] = "mspaint", ["word"] = "winword", ["configuracion"] = "ms-settings:"
+        ["paint"] = "mspaint", ["word"] = "winword", ["configuracion"] = "ms-settings:",
+        // Tus favoritos: agrega los que quieras
+        ["youtube"] = "https://youtube.com", ["gmail"] = "https://mail.google.com",
+        ["whatsapp"] = "https://web.whatsapp.com"
     };
 
     public static async Task Execute(string command)
@@ -39,7 +46,7 @@ static class Actions
         var lower = command.ToLower();
         string Arg(int n) => command[n..].Trim();
 
-        if (lower.StartsWith("abrir ")) { Open(Arg(6)); await Task.Delay(2000); }
+        if (lower.StartsWith("abrir ")) { await Open(Arg(6)); await Task.Delay(2000); }
         else if (lower.StartsWith("ir a ")) { Focus(Arg(5)); await Task.Delay(400); }
         else if (lower.StartsWith("escribir ")) { Clipboard.SetText(Arg(9)); await Ctrl('V'); }
         else if (lower.StartsWith("copiar ")) Clipboard.SetText(Arg(7));
@@ -55,13 +62,38 @@ static class Actions
             mouse_event(4, 0, 0, 0, UIntPtr.Zero);
         }
         else if (lower.StartsWith("esperar ")) await Task.Delay(TimeSpan.FromSeconds(int.Parse(Arg(8))));
+        else if (lower.StartsWith("buscar ")) { Web(Arg(7)); await Task.Delay(2000); }
+        else if (lower == "subir volumen") for (int i = 0; i < 5; i++) Press(0xAF);
+        else if (lower == "bajar volumen") for (int i = 0; i < 5; i++) Press(0xAE);
+        else if (lower == "silenciar") Press(0xAD);
+        else if (lower == "captura") Press(0x5B, 0x2C); // Windows + Impr Pant
+        else if (lower == "minimizar") ShowWindow(GetForegroundWindow(), 6);
+        else if (lower == "cerrar" || lower.StartsWith("cerrar "))
+        {
+            if (lower != "cerrar") { Focus(Arg(7)); await Task.Delay(400); }
+            var h = GetForegroundWindow();
+            if (h != GetShellWindow()) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); // cerrar como con la X
+        }
         else throw new ArgumentException($"No entiendo \"{command}\". Escribe \"ayuda\".");
     }
 
-    static void Open(string name)
+    static async Task Open(string name)
     {
         var file = Aliases.GetValueOrDefault(name) ?? FindShortcut(name) ?? name;
-        Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { await Search(name); }
+    }
+
+    // Si no lo encuentra, deja el nombre escrito en el buscador de Windows
+    static async Task Search(string name)
+    {
+        keybd_event(0x5B, 0, 0, UIntPtr.Zero);
+        keybd_event(0x53, 0, 0, UIntPtr.Zero); // Windows + S
+        keybd_event(0x53, 0, 2, UIntPtr.Zero);
+        keybd_event(0x5B, 0, 2, UIntPtr.Zero);
+        await Task.Delay(800);
+        Clipboard.SetText(name);
+        await Ctrl('V');
     }
 
     // Busca el programa entre los accesos directos del menú Inicio
@@ -83,6 +115,28 @@ static class Actions
         var h = window.MainWindowHandle;
         if (IsIconic(h)) ShowWindow(h, 9);
         SetForegroundWindow(h);
+    }
+
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+
+    static void Press(params byte[] keys)
+    {
+        foreach (var k in keys) keybd_event(k, 0, 0, UIntPtr.Zero);
+        foreach (var k in keys.Reverse<byte>()) keybd_event(k, 0, 2, UIntPtr.Zero);
+    }
+
+    static void Web(string query)
+    {
+        var url = "https://www.google.com/search?q=";
+        var lower = query.ToLower();
+        if (lower.StartsWith("en youtube ") || lower.EndsWith(" en youtube"))
+        {
+            query = lower.StartsWith("en youtube ") ? query[11..] : query[..^11];
+            url = "https://www.youtube.com/results?search_query=";
+        }
+        Process.Start(new ProcessStartInfo(url + Uri.EscapeDataString(query)) { UseShellExecute = true });
     }
 
     static async Task Ctrl(char key)

@@ -19,7 +19,14 @@ static class Words
         ("escribir ", "escribir|escribe|escribeme|escribi|escribime|pon|poner|ponme|anota|anotar|apunta|redacta|teclea"),
         ("ir a ", "ir a|ve a|anda a|cambia a|cambiate a|pasate a|muestrame|enfoca"),
         ("clic ", "clic en|click en|dale clic en|dale click en|clic|click|presiona en|pulsa en"),
-        ("esperar ", "esperar|espera|esperate|aguarda|pausa")
+        ("esperar ", "esperar|espera|esperate|aguarda|pausa"),
+        ("buscar ", "buscar|busca|buscame|googlea"),
+        ("subir volumen", "subir volumen|subir el volumen|sube el volumen|sube volumen|subele|mas volumen"),
+        ("bajar volumen", "bajar volumen|bajar el volumen|baja el volumen|baja volumen|bajale|menos volumen"),
+        ("silenciar", "silenciar|silencia|mute|quita el sonido"),
+        ("captura", "captura de pantalla|toma una captura|haz una captura|captura|screenshot"),
+        ("minimizar", "minimizar|minimiza|minimizame"),
+        ("cerrar ", "cerrar|cierra|cierrame|cerrame")
     };
 
     static readonly Dictionary<string, string> Programs = new()
@@ -67,18 +74,29 @@ static class Words
     {
         var skip = Regex.Match(Plain(text), $@"^(?:(?:{Filler})\b[\s,]*)*").Length;
         text = text[skip..].Trim();
+        // El dictado suele poner un punto al final
+        if (!Regex.IsMatch(Plain(text), @"^(escrib|pon|anota|apunta|redacta|teclea)")) text = text.TrimEnd('.', '!', '?', ' ');
+        text = FixVerb(text);
         var plain = Plain(text);
         foreach (var (command, ways) in Verbs)
         {
             var match = Regex.Match(plain, $@"^(?:{ways})\b");
             if (!match.Success) continue;
             var arg = text[match.Length..].Trim();
+            // "copia este texto" se refiere a lo seleccionado, no a esas palabras
+            if (command == "copiar")
+                arg = Regex.Replace(arg, @"^(esto|eso|este texto|ese texto|el texto( seleccionado)?|lo seleccionado|lo marcado)(?=\s+y\s|[\s.!]*$)[\s.!]*", "", RegexOptions.IgnoreCase);
+            if (command is "subir volumen" or "bajar volumen" or "silenciar" or "captura" or "minimizar") return command;
+            if (command == "cerrar ")
+                arg = Regex.Replace(arg, @"^(?:(?:esto|esta|la|el)\s*)*(?:ventana\b)?\s*", "", RegexOptions.IgnoreCase);
             if (command is "escribir " or "copiar")
                 return arg.Length == 0 ? command.Trim() : command.Trim() + " " + arg;
 
             arg = Regex.Replace(arg, @"[\s,]*\b(porfa|porfis|por favor)\b[\s.!]*$", "", RegexOptions.IgnoreCase);
             if (command is "clic " or "esperar ")
                 return command + string.Join(" ", Regex.Matches(arg, @"\d+").Select(m => m.Value));
+            if (command is "pegar en " or "ir a ")
+                arg = Regex.Replace(arg, @"^(?:(?:el|la|los|las|un|una)\s+)+", "", RegexOptions.IgnoreCase);
             if (command is "abrir ")
             {
                 arg = Regex.Replace(arg, @"^(?:(?:el|la|los|las|un|una|programa|aplicacion|app)\s+)+", "", RegexOptions.IgnoreCase);
@@ -87,6 +105,16 @@ static class Words
             return (command + arg).Trim();
         }
         return text;
+    }
+
+    // Corrige una letra mal en la primera palabra: "abrre" -> "abre"
+    static string FixVerb(string text)
+    {
+        var first = Plain(text).Split(' ')[0];
+        var words = Verbs.SelectMany(v => v.Ways.Split('|')).Where(w => !w.Contains(' ')).ToList();
+        if (first.Length < 3 || words.Contains(first) || Verbs.Any(v => Regex.IsMatch(Plain(text), $@"^(?:{v.Ways})\b"))) return text;
+        var close = words.FirstOrDefault(w => w.Length >= 4 && Distance(first, w) == 1);
+        return close == null ? text : close + text[first.Length..];
     }
 
     // Reconoce el programa aunque tenga una o dos letras mal

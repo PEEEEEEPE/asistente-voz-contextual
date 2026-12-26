@@ -13,14 +13,50 @@ public partial class MainWindow : Window
     IntPtr target;               // ventana donde estabas al pulsar el atajo
     List<string>? pending;       // plan de la IA esperando confirmación
     bool busy;
+    Bubble bubble = null!;
+    string last = "";             // para repetir con flecha arriba
+    bool listening;              // se abrió con el atajo: ejecutar al dejar de hablar
+    readonly System.Windows.Threading.DispatcherTimer pause = new() { Interval = TimeSpan.FromSeconds(2) };
+
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, UIntPtr e);
+
+    async Task Listen()
+    {
+        listening = false;
+        // Esperar a que sueltes Ctrl y Alt antes de enviar Windows + H
+        while (GetAsyncKeyState(0x11) < 0 || GetAsyncKeyState(0x12) < 0) await Task.Delay(50);
+        if (!Input.IsKeyboardFocused) return;
+        keybd_event(0x5B, 0, 0, UIntPtr.Zero);
+        keybd_event(0x48, 0, 0, UIntPtr.Zero);
+        keybd_event(0x48, 0, 2, UIntPtr.Zero);
+        keybd_event(0x5B, 0, 2, UIntPtr.Zero);
+        await Task.Delay(500);
+        listening = true;
+    }
 
     public MainWindow()
     {
         // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
+        Input.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) { WindowState = WindowState.Minimized; e.Handled = true; }
+            if (e.Key == Key.Up) { Input.Text = last; Input.CaretIndex = last.Length; e.Handled = true; }
+        };
+        Input.TextChanged += (_, _) => { pause.Stop(); if (listening) pause.Start(); };
+        Input.PreviewKeyDown += (_, _) => { listening = false; pause.Stop(); }; // si tecleas, espera tu Enter
+        pause.Tick += async (_, _) => { pause.Stop(); listening = false; await Submit(); };
         Print("Listo. Escribe \"ayuda\" para ver los comandos.");
-        Loaded += (_, _) => Input.Focus();
+        bubble = new Bubble(() => Open(GetForegroundWindow()), () =>
+        {
+            listening = false; pause.Stop(); pending = null; Input.Clear();
+            Print(bubble.Muted ? "Silenciado." : "Activo otra vez.");
+        });
+        // Arranca escondido: solo se ve la burbuja
+        Loaded += (_, _) => { bubble.Show(); WindowState = WindowState.Minimized; };
+        Closed += (_, _) => Application.Current.Shutdown();
     }
 
     [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr process);
@@ -48,14 +84,19 @@ public partial class MainWindow : Window
     {
         if (msg == 0x0312) // WM_HOTKEY
         {
-            var current = GetForegroundWindow();
-            if (current != h) target = current;
-            WindowState = WindowState.Normal;
-            Activate();
-            Input.Focus();
+            Open(GetForegroundWindow());
             handled = true;
         }
         return IntPtr.Zero;
+    }
+
+    void Open(IntPtr current)
+    {
+        if (current != new WindowInteropHelper(this).Handle) target = current;
+        WindowState = WindowState.Normal;
+        Activate();
+        Input.Focus();
+        if (!bubble.Muted) _ = Listen();
     }
 
     void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }
@@ -65,11 +106,18 @@ public partial class MainWindow : Window
 
     async void InputKey(object s, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || busy) return;
+        if (e.Key == Key.Enter) await Submit();
+    }
+
+    async Task Submit()
+    {
+        if (busy) return;
+        if (bubble.Muted) { Print("Está silenciado. Clic derecho en la burbuja para activarlo."); return; }
         var text = Input.Text.Trim();
         if (text.Length == 0) return;
         Input.Clear();
         Print("> " + text);
+        last = text;
         busy = true;
         try
         {
@@ -77,10 +125,17 @@ public partial class MainWindow : Window
             {
                 var plan = pending;
                 pending = null;
-                if (text.ToLower() is "si" or "sí") await Run(plan);
+                if (text.ToLower().TrimEnd('.', '!') is "si" or "sí") await Run(plan);
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(Actions.Help);
+            else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
+            {
+                bool on = !text.StartsWith("no", StringComparison.OrdinalIgnoreCase);
+                Comfort.StartWithWindows(on);
+                Print(on ? "Me abriré al encender la laptop." : "Ya no me abriré solo.");
+            }
+            else if (Comfort.Routine(text.TrimEnd('.', '!')) is string routine) await Run(Words.Understand(routine));
             else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase)) await AskAi(text[3..]);
             else
             {
