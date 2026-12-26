@@ -1,21 +1,29 @@
-# Asistente de Voz Contextual para Windows
+# Asistente PC
 
-Asistente personal desarrollado en Python que captura el texto seleccionado en pantalla y ejecuta acciones mediante comandos de voz.
+Asistente ligero para Windows con estilo gamer. Abre programas, escribe, copia, pega y hace clic con comandos en español.
 
-## Características
-- **Captura inteligente:** Copia automáticamente lo que marques con el cursor al activarse (`F8`).
-- **Búsqueda rápida:** Busca texto seleccionado en Google o YouTube con la voz.
-- **Traducción instantánea:** Envía el texto marcado directo a Google Translate.
-- **Notas rápidas:** Guarda fragmentos de texto en un archivo local (`notas_asistente.txt`).
-- **Control de aplicaciones:** Abre herramientas del sistema mediante comandos de voz.
+## Sin permisos de administrador
+Sube el proyecto a GitHub, abre **Actions**, entra en la última ejecución correcta y descarga **AsistentePC**. Descomprime y abre el .exe; no hay que instalar .NET.
 
-## Instalación
-1. Clona este repositorio o descarga el ZIP.
-2. Instala las dependencias:
-   ```bash
-   pip install --user -r requirements.txt
-   ```
-3. Ejecuta el script:
-   ```bash
-   python asistente_voz.py
-   ```
+## Compilar
+Necesitas el [SDK de .NET 8](https://dotnet.microsoft.com/download).
+
+    dotnet run
+    dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publicar
+
+## Uso
+Ponte en la ventana donde quieres actuar, pulsa **Ctrl+Alt+Espacio**, escribe y pulsa Enter.
+
+    abrir bloc de notas; escribir Hola mundo
+    seleccionar todo; copiar; abrir bloc de notas; pegar
+
+Escribe `ayuda` para ver todos los comandos.
+
+## IA (opcional)
+Con [Ollama](https://ollama.com) instalado y un modelo descargado:
+
+    setx AI_MODEL nombre-del-modelo
+
+Reinicia la terminal y la app, y escribe `ia abre la calculadora`. La app muestra el plan y pide confirmación.
+Para usar otra API compatible con OpenAI, define también `AI_URL` y `AI_KEY`. Nunca subas tu clave a GitHub.
+Un modelo local consume bastante RAM mientras está cargado.
