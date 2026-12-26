@@ -30,7 +30,7 @@ static class Actions
 
     static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["bloc de notas"] = "notepad", ["calculadora"] = "calc", ["explorador"] = "explorer",
+        ["bloc de notas"] = "notepad", ["block de notas"] = "notepad", ["calculadora"] = "calc", ["explorador"] = "explorer",
         ["paint"] = "mspaint", ["word"] = "winword", ["configuracion"] = "ms-settings:"
     };
 

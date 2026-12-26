@@ -21,7 +21,7 @@ static class Ai
                 model,
                 messages = new[]
                 {
-                    new { role = "system", content = "Convierte el pedido en comandos, uno por línea, sin explicar. Solo puedes usar:\n" + Actions.Help },
+                    new { role = "system", content = "Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Solo puedes usar:\n" + Actions.Help },
                     new { role = "user", content = request }
                 }
             })

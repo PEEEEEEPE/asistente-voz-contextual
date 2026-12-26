@@ -81,17 +81,29 @@ public partial class MainWindow : Window
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(Actions.Help);
-            else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase))
+            else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase)) await AskAi(text[3..]);
+            else
             {
-                Print("Pensando...");
-                var plan = await Ai.Plan(text[3..]);
-                Print("La IA propone:\n  " + string.Join("\n  ", plan) + "\n¿Ejecutar? (si / no)");
-                pending = plan;
+                var commands = Words.Understand(text);
+                try { await Run(commands); }
+                // Si un pedido suelto no se entiende, lo interpreta la IA
+                catch (Exception ex) when (commands.Count == 1 && Environment.GetEnvironmentVariable("AI_MODEL") != null)
+                {
+                    Print("No salió directo: " + ex.Message);
+                    await AskAi(text);
+                }
             }
-            else await Run(text.Split(new[] { ";", " y luego " }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
         }
         catch (Exception ex) { Print("Error: " + ex.Message); }
         finally { busy = false; }
+    }
+
+    async Task AskAi(string request)
+    {
+        Print("Pensando...");
+        var plan = await Ai.Plan(request);
+        Print("La IA propone:\n  " + string.Join("\n  ", plan) + "\n¿Ejecutar? (si / no)");
+        pending = plan;
     }
 
     async Task Run(List<string> commands)
