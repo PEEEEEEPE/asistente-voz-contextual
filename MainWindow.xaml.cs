@@ -16,9 +16,23 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
+        System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
         Print("Listo. Escribe \"ayuda\" para ver los comandos.");
         Loaded += (_, _) => Input.Focus();
+    }
+
+    [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr process);
+
+    // Al minimizar, libera memoria que no está usando
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState != WindowState.Minimized) return;
+        GC.Collect();
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        EmptyWorkingSet(me.Handle);
     }
 
     protected override void OnSourceInitialized(EventArgs e)

@@ -33,7 +33,17 @@ static class Ai
         response.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var text = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
-        return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(l => !l.StartsWith("```")).ToList();
+        // Las líneas que no son un comando pertenecen al "escribir" anterior
+        string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "esperar " };
+        var plan = new List<string>();
+        foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (line.StartsWith("```")) continue;
+            bool isCommand = starts.Any(s => line.StartsWith(s, StringComparison.OrdinalIgnoreCase));
+            if (!isCommand && plan.Count > 0 && plan[^1].StartsWith("escribir ", StringComparison.OrdinalIgnoreCase))
+                plan[^1] += "\n" + line;
+            else plan.Add(line);
+        }
+        return plan;
     }
 }
