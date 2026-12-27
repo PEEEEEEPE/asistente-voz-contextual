@@ -42,16 +42,17 @@ public partial class MainWindow : Window
         // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
+        IsVisibleChanged += (_, _) => Trim();
         Input.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) { WindowState = WindowState.Minimized; e.Handled = true; }
+            if (e.Key == Key.Escape) { Hide(); e.Handled = true; }
             if (e.Key == Key.Up) { Input.Text = last; Input.CaretIndex = last.Length; e.Handled = true; }
         };
         Input.TextChanged += (_, _) => { pause.Stop(); if (listening) pause.Start(); };
         Input.PreviewKeyDown += (_, _) => { listening = false; pause.Stop(); }; // si tecleas, espera tu Enter
         pause.Tick += async (_, _) => { pause.Stop(); listening = false; await Submit(); };
         Print("Listo. Escribe \"ayuda\" para ver los comandos.");
-        bubble = new Bubble(() => fan.Toggle(bubble.Left + 28, bubble.Top + 28), () =>
+        bubble = new Bubble(() => fan.Toggle(bubble.Left + 36, bubble.Top + 36), () =>
         {
             listening = false; pause.Stop(); pending = null; Input.Clear();
             Print(bubble.Muted ? "Silenciado." : "Activo otra vez.");
@@ -63,17 +64,16 @@ public partial class MainWindow : Window
             ("\uE945", "PAUSA", () => bubble.ToggleMute()));
         bubble.Moved = () => fan.Hide();
         // Arranca escondido: solo se ve la burbuja
-        Loaded += (_, _) => { bubble.Show(); WindowState = WindowState.Minimized; };
+        Loaded += (_, _) => { bubble.Show(); Hide(); };
         Closed += (_, _) => Application.Current.Shutdown();
     }
 
     [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr process);
 
-    // Al minimizar, libera memoria que no está usando
-    protected override void OnStateChanged(EventArgs e)
+    // Al esconderse, libera memoria que no está usando
+    void Trim()
     {
-        base.OnStateChanged(e);
-        if (WindowState != WindowState.Minimized) return;
+        if (IsVisible) return;
         GC.Collect();
         using var me = System.Diagnostics.Process.GetCurrentProcess();
         EmptyWorkingSet(me.Handle);
@@ -108,6 +108,7 @@ public partial class MainWindow : Window
     void Open(IntPtr current, bool microphone = true)
     {
         if (current != new WindowInteropHelper(this).Handle) target = current;
+        Show();
         WindowState = WindowState.Normal;
         Activate();
         Input.Focus();
@@ -117,8 +118,8 @@ public partial class MainWindow : Window
 
     void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }
     void Drag(object s, MouseButtonEventArgs e) => DragMove();
-    void CloseApp(object s, RoutedEventArgs e) => Close();
-    void MinimizeApp(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    void CloseApp(object s, RoutedEventArgs e) => Hide(); // queda el cuadrito
+    void MinimizeApp(object s, RoutedEventArgs e) => Hide();
 
     async void InputKey(object s, KeyEventArgs e)
     {
@@ -147,6 +148,7 @@ public partial class MainWindow : Window
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(Actions.Help);
+            else if (text.ToLower().TrimEnd('.', '!') == "salir") Application.Current.Shutdown();
             else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
             {
                 bool on = !text.StartsWith("no", StringComparison.OrdinalIgnoreCase);
@@ -221,7 +223,7 @@ public partial class MainWindow : Window
     async Task Run(List<string> commands)
     {
         if (target != IntPtr.Zero) Actions.SetForegroundWindow(target);
-        WindowState = WindowState.Minimized;
+        Hide();
         target = IntPtr.Zero;
         try
         {
@@ -234,7 +236,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            WindowState = WindowState.Normal;
+            Show();
             throw;
         }
     }
