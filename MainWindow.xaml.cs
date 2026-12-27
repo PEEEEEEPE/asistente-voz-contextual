@@ -152,11 +152,18 @@ public partial class MainWindow : Window
             }
             else if (Routes.Commands(text) is List<string> pages) await Run(pages);
             else if (Comfort.Routine(text.TrimEnd('.', '!')) is string routine) await Run(Words.Understand(routine));
+            else if (IsQuestion(text)) await Reply(text);
             else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase)) await AskAi(text[3..]);
             else
             {
                 var commands = Words.Understand(text);
-                try { await Run(commands); }
+                // Frase desconocida: la IA la entiende; sin IA, se busca en Google
+                if (commands.Count > 0 && !IsCommand(commands[0]))
+                {
+                    if (Environment.GetEnvironmentVariable("AI_MODEL") != null) await AskAi(text);
+                    else await Run(new() { "buscar " + text });
+                }
+                else try { await Run(commands); }
                 // Si un pedido suelto no se entiende, lo interpreta la IA
                 catch (Exception ex) when (commands.Count == 1 && Environment.GetEnvironmentVariable("AI_MODEL") != null)
                 {
@@ -169,10 +176,37 @@ public partial class MainWindow : Window
         finally { busy = false; }
     }
 
+    static bool IsCommand(string command) =>
+        System.Text.RegularExpressions.Regex.IsMatch(command,
+            "^(abrir |ir a |escribir |copiar|pegar|seleccionar todo|clic |pulsar |esperar |buscar |mensajes de |subir volumen|bajar volumen|silenciar|captura|minimizar|cerrar|leer|callar)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    static bool IsQuestion(string text) =>
+        System.Text.RegularExpressions.Regex.IsMatch(text.TrimStart('¿', ' '),
+            @"^(qu[eé] (es|son|significa|hora|d[ií]a|fue)|c[oó]mo|qui[eé]n|cu[aá]ndo|cu[aá]nt[oa]s?|por qu[eé]|d[oó]nde|cu[aá]l|expl[ií]came|pregunta)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    async Task Reply(string question)
+    {
+        // Sin clave de IA, muestra la búsqueda en Google
+        if (Environment.GetEnvironmentVariable("AI_MODEL") == null) { await Run(new() { "buscar " + question }); return; }
+        Print("Pensando...");
+        var answer = await Ai.Answer(question);
+        Print(answer);
+        Voice.Speak(answer);
+    }
+
     async Task AskAi(string request)
     {
         Print("Pensando...");
         var plan = await Ai.Plan(request);
+        if (plan.Count > 0 && plan[0].StartsWith("R:"))
+        {
+            var answer = string.Join(" ", plan)[2..].Trim();
+            Print(answer);
+            Voice.Speak(answer);
+            return;
+        }
         Print("La IA propone:\n  " + string.Join("\n  ", plan) + "\n¿Ejecutar? (si / no)");
         pending = plan;
     }

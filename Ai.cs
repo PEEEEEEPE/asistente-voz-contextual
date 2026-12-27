@@ -9,7 +9,11 @@ static class Ai
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(90) };
 
-    public static async Task<List<string>> Plan(string request)
+    // Responde preguntas en pocas frases
+    public static Task<string> Answer(string question) => Send(
+        $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}.", question);
+
+    static async Task<string> Send(string instructions, string request)
     {
         var model = Environment.GetEnvironmentVariable("AI_MODEL")
             ?? throw new InvalidOperationException("IA apagada. Define AI_MODEL (ver README).");
@@ -21,7 +25,7 @@ static class Ai
                 model,
                 messages = new[]
                 {
-                    new { role = "system", content = "Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Solo puedes usar:\n" + Actions.Help },
+                    new { role = "system", content = instructions },
                     new { role = "user", content = request }
                 }
             })
@@ -32,7 +36,12 @@ static class Ai
         using var response = await Http.SendAsync(message);
         response.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var text = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+        return json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+    }
+
+    public static async Task<List<string>> Plan(string request)
+    {
+        var text = await Send("Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Si el pedido es una pregunta o charla y no una orden, responde solo una línea que empiece con R: con la respuesta breve en español. Para órdenes solo puedes usar:\n" + Actions.Help, request);
         // Las líneas que no son un comando pertenecen al "escribir" anterior
         string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "pulsar ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "silenciar", "captura", "minimizar", "leer", "callar", "cerrar" };
         var plan = new List<string>();
