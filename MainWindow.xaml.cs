@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         keybd_event(0x5B, 0, 2, UIntPtr.Zero);
         await Task.Delay(500);
         listening = true;
+        bubble.Face("escucha");
     }
 
     public MainWindow()
@@ -134,6 +135,8 @@ public partial class MainWindow : Window
         Print("> " + text);
         last = text;
         busy = true;
+        bubble.Face("piensa");
+        bool failed = false;
         try
         {
             if (pending != null)
@@ -172,8 +175,8 @@ public partial class MainWindow : Window
                 }
             }
         }
-        catch (Exception ex) { Print("Error: " + ex.Message); }
-        finally { busy = false; }
+        catch (Exception ex) { failed = true; Print("Error: " + ex.Message); }
+        finally { busy = false; bubble.Face(failed ? "triste" : "feliz"); }
     }
 
     static bool IsCommand(string command) =>

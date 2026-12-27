@@ -64,6 +64,7 @@ static class Actions
         else if (lower.StartsWith("ajustes ")) await Settings(Arg(8).Split('>'));
         else if (lower.StartsWith("pulsar ")) await Ui.Press(Arg(7));
         else if (lower.StartsWith("esperar ")) await Task.Delay(TimeSpan.FromSeconds(int.Parse(Arg(8))));
+        else if (lower.StartsWith("buscar seleccion")) { Web(Clipboard.GetText().Trim() + command[16..]); await Task.Delay(2000); }
         else if (lower.StartsWith("buscar ")) { Web(Arg(7)); await Task.Delay(2000); }
         else if (lower == "subir volumen") for (int i = 0; i < 5; i++) Press(0xAF);
         else if (lower == "bajar volumen") for (int i = 0; i < 5; i++) Press(0xAE);

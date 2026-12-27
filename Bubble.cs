@@ -16,6 +16,23 @@ class Bubble : Window
     public bool Muted { get; private set; }
 
     public Action ToggleMute { get; }
+    TextBlock face = null!;
+    // Vuelve a la cara normal después de un rato
+    readonly System.Windows.Threading.DispatcherTimer rest = new() { Interval = TimeSpan.FromSeconds(3) };
+    // Parpadeo cada pocos segundos
+    readonly System.Windows.Threading.DispatcherTimer blink = new() { Interval = TimeSpan.FromSeconds(4) };
+
+    // Cambia las caritas aquí si quieres otras
+    public void Face(string mood)
+    {
+        rest.Stop();
+        if (Muted) { face.Text = "-_-"; return; }
+        face.Text = mood switch
+        {
+            "escucha" => "o_o", "piensa" => "•_•?", "feliz" => "^‿^", "triste" => "╥_╥", _ => "◕‿◕"
+        };
+        if (mood != "normal") rest.Start();
+    }
     public Action Moved = () => { };
 
     public Bubble(Action open, Action muteChanged)
@@ -32,11 +49,21 @@ class Bubble : Window
         Cursor = Cursors.Hand;
         ToolTip = "Clic: hablar. Arrastrar: mover. Clic derecho: silenciar.";
 
-        var label = new TextBlock { Text = "✦", FontSize = 18, FontWeight = FontWeights.Bold,
+        var label = new TextBlock { Text = "◕‿◕", FontSize = 17, FontWeight = FontWeights.Bold,
             Foreground = Brushes.Cyan, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var circle = new Border { CornerRadius = new CornerRadius(28), BorderThickness = new Thickness(3),
+        var circle = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(3),
             BorderBrush = Brushes.DeepSkyBlue, Background = new SolidColorBrush(Color.FromRgb(13, 8, 33)), Child = label };
         Content = circle;
+        face = label;
+        rest.Tick += (_, _) => Face("normal");
+        blink.Tick += async (_, _) =>
+        {
+            if (face.Text != "◕‿◕") return;
+            face.Text = "-‿-";
+            await Task.Delay(150);
+            if (face.Text == "-‿-") face.Text = "◕‿◕";
+        };
+        blink.Start();
 
         Point start = default;
         bool moved = false;
@@ -55,7 +82,7 @@ class Bubble : Window
         ToggleMute = () =>
         {
             Muted = !Muted;
-            label.Text = Muted ? "OFF" : "✦";
+            Face("normal");
             label.Foreground = circle.BorderBrush = Muted ? Brushes.Gray : Brushes.Cyan;
             muteChanged();
         };

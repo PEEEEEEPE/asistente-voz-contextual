@@ -102,6 +102,9 @@ static class Words
                 else { result.Add(command); break; }
             }
         }
+        // Copiar antes de abrir otra app, o se pierde lo seleccionado
+        if (result.Any(c => c.StartsWith("buscar seleccion")) && !result.Contains("copiar"))
+            result.Insert(0, "copiar");
         return result;
     }
 
@@ -124,6 +127,9 @@ static class Words
             if (command is "subir volumen" or "bajar volumen" or "silenciar" or "captura" or "minimizar" or "leer" or "callar") return command;
             if (command == "cerrar ")
                 arg = Regex.Replace(arg, @"^(?:(?:esto|esta|la|el)\s*)*(?:ventana\b)?\s*", "", RegexOptions.IgnoreCase);
+            // "busca esto" se refiere a lo seleccionado
+            if (command == "buscar ")
+                arg = Regex.Replace(arg, @"^(esto|eso|este texto|ese texto|lo seleccionado)(?=\s+en youtube|[\s.!?]*$)", "seleccion", RegexOptions.IgnoreCase);
             if (command is "escribir " or "copiar")
                 return arg.Length == 0 ? command.Trim() : command.Trim() + " " + arg;
 
