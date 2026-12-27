@@ -210,6 +210,14 @@ public partial class MainWindow : Window
                 Print(result);
                 Voice.Speak(result);
             }
+            else if (Screen.Asks.IsMatch(text))
+            {
+                await Run(new()); // se quita de en medio antes de la foto
+                var answer = await Screen.Ask(text);
+                ShowPanel();
+                Print(answer);
+                Voice.Speak(answer);
+            }
             else if (Study.Match(text) is { Success: true } study) await DoStudy(study.Groups[1].Value.ToLower());
             else if (IsQuestion(text)) await Reply(text);
             else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase)) await AskAi(text[3..]);
