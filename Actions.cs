@@ -29,6 +29,7 @@ static class Actions
         buscar <algo>  |  buscar en youtube <algo>
         subir volumen  |  bajar volumen  |  silenciar
         captura
+        revisar whatsapp  |  revisar correo
         leer (lo seleccionado)  |  callar
         minimizar  |  cerrar <ventana, o nada para la actual>
         ia <pedido libre>   (opcional, ver README)
@@ -78,6 +79,8 @@ static class Actions
         }
         else if (lower == "callar") Voice.Stop();
         else if (lower.StartsWith("mensajes de ")) await Messages.Check(Arg(12));
+        else if (lower.StartsWith("revisar "))
+            await Pages.Check(lower.Contains("correo") || lower.Contains("gmail") ? "gmail" : "whatsapp");
         else if (lower == "captura") Press(0x5B, 0x2C); // Windows + Impr Pant
         else if (lower == "minimizar") ShowWindow(GetForegroundWindow(), 6);
         else if (lower == "cerrar" || lower.StartsWith("cerrar "))
@@ -171,7 +174,7 @@ static class Actions
     }
 
     // Va a la ventana; si no está abierta, abre la app y espera a que aparezca
-    static async Task GoTo(string name)
+    public static async Task GoTo(string name)
     {
         try { Focus(name); }
         catch (ArgumentException)

@@ -183,7 +183,7 @@ public partial class MainWindow : Window
 
     static bool IsCommand(string command) =>
         System.Text.RegularExpressions.Regex.IsMatch(command,
-            "^(abrir |ir a |escribir |copiar|pegar|seleccionar todo|clic |pulsar |esperar |buscar |mensajes de |subir volumen|bajar volumen|silenciar|captura|minimizar|cerrar|leer|callar)",
+            "^(revisar |abrir |ir a |escribir |copiar|pegar|seleccionar todo|clic |pulsar |esperar |buscar |mensajes de |subir volumen|bajar volumen|silenciar|captura|minimizar|cerrar|leer|callar)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     static bool IsQuestion(string text) =>

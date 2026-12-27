@@ -43,7 +43,7 @@ static class Ai
     {
         var text = await Send("Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Si el pedido es una pregunta o charla y no una orden, responde solo una línea que empiece con R: con la respuesta breve en español. Para órdenes solo puedes usar:\n" + Actions.Help, request);
         // Las líneas que no son un comando pertenecen al "escribir" anterior
-        string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "pulsar ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "silenciar", "captura", "minimizar", "leer", "callar", "cerrar" };
+        string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "pulsar ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "silenciar", "captura", "revisar ", "minimizar", "leer", "callar", "cerrar" };
         var plan = new List<string>();
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {

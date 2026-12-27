@@ -22,6 +22,7 @@ static class Words
         ("esperar ", "esperar|espera|esperate|aguarda|pausa"),
         ("leer", "leer|lee|leeme|leelo|leemelo"),
         ("callar", "callar|callate|deja de leer|para de leer|ya no leas"),
+        ("revisar ", "revisar|revisa|revisame|checa|chequea"),
         ("buscar ", "buscar|busca|buscame|googlea"),
         ("subir volumen", "subir volumen|subir el volumen|sube el volumen|sube volumen|subele|mas volumen"),
         ("bajar volumen", "bajar volumen|bajar el volumen|baja el volumen|baja volumen|bajale|menos volumen"),
