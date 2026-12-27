@@ -1,36 +1,41 @@
-using System.Globalization;
+using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Windows.Automation;
 
 namespace AsistentePC;
 
-// Lee lo visible en tus páginas, con tu sesión ya iniciada. No hace clic ni envía nada
+// Lee los títulos de las pestañas abiertas sin activarlas, sin clics y sin abrir nada
 static class Pages
 {
-    public static async Task<List<string>> Find(string site, params string[] wanted)
+    static List<string> Titles()
     {
-        await Actions.GoTo(site); // va a la ventana o abre la página
-        var compare = CultureInfo.InvariantCulture.CompareInfo;
-        var found = new List<string>();
-        // El navegador puede tardar en entregar el contenido: se intenta varias veces
-        for (int attempt = 0; attempt < 4 && found.Count == 0; attempt++)
+        var titles = new List<string>();
+        var isTab = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem);
+        foreach (var process in Process.GetProcesses())
         {
-            await Task.Delay(1500);
-            var window = AutomationElement.FromHandle(Actions.GetForegroundWindow());
-            found = window.FindAll(TreeScope.Descendants, Condition.TrueCondition)
-                .Cast<AutomationElement>()
-                .Select(e => e.Current.Name)
-                .Where(n => n.Length < 300 && wanted.Any(w =>
-                    compare.IndexOf(n, w, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0))
-                .Distinct().Take(5).ToList();
+            if (!(process.ProcessName is "opera" or "chrome" or "msedge") || process.MainWindowHandle == IntPtr.Zero) continue;
+            var window = AutomationElement.FromHandle(process.MainWindowHandle);
+            foreach (AutomationElement tab in window.FindAll(TreeScope.Descendants, isTab))
+                titles.Add(tab.Current.Name);
         }
-        return found;
+        return titles;
     }
 
     public static async Task Check(string site)
     {
-        var found = await Find(site, "no leido", "sin leer", "unread");
-        Voice.Speak(found.Count == 0
-            ? $"No veo nada sin leer en {site}, pero revísalo tú."
-            : $"En {site} veo: " + string.Join(". ", found));
+        var titles = Titles();
+        if (titles.Count == 0) { await Task.Delay(1000); titles = Titles(); } // el navegador puede tardar
+
+        var tab = titles.FirstOrDefault(t => t.Contains(site, StringComparison.OrdinalIgnoreCase));
+        string answer;
+        if (tab == null) answer = $"No veo una pestaña de {site} abierta. Déjala abierta y vuelve a preguntar.";
+        else
+        {
+            var count = Regex.Match(tab, @"\((\d+)\+?\)");
+            answer = count.Success
+                ? $"El título de {site} marca {count.Groups[1].Value} sin leer."
+                : $"El título de {site} no marca nada sin leer.";
+        }
+        Voice.Speak(answer);
     }
 }

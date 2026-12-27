@@ -19,8 +19,6 @@ static class Messages
             .Distinct().Take(3).ToList();
         Actions.Press(0x1B); // Esc: las cierra
 
-        if (found.Count == 0) found = await Pages.Find("whatsapp", person);
-
         var answer = found.Count == 0
             ? $"No veo mensajes de {person}."
             : $"Sí, veo esto de {person}: " + string.Join(". ", found);

@@ -13,7 +13,7 @@ static class Ai
     public static Task<string> Answer(string question) => Send(
         $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}.", question);
 
-    static async Task<string> Send(string instructions, string request)
+    public static async Task<string> Send(string instructions, string request)
     {
         var model = Environment.GetEnvironmentVariable("AI_MODEL")
             ?? throw new InvalidOperationException("IA apagada. Define AI_MODEL (ver README).");
