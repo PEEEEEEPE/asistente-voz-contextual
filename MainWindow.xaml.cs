@@ -14,6 +14,7 @@ public partial class MainWindow : Window
     List<string>? pending;       // plan de la IA esperando confirmación
     bool busy;
     Bubble bubble = null!;
+    Fan fan = null!;
     string last = "";             // para repetir con flecha arriba
     bool listening;              // se abrió con el atajo: ejecutar al dejar de hablar
     readonly System.Windows.Threading.DispatcherTimer pause = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -49,11 +50,17 @@ public partial class MainWindow : Window
         Input.PreviewKeyDown += (_, _) => { listening = false; pause.Stop(); }; // si tecleas, espera tu Enter
         pause.Tick += async (_, _) => { pause.Stop(); listening = false; await Submit(); };
         Print("Listo. Escribe \"ayuda\" para ver los comandos.");
-        bubble = new Bubble(() => Open(GetForegroundWindow()), () =>
+        bubble = new Bubble(() => fan.Toggle(bubble.Left + 28, bubble.Top + 28), () =>
         {
             listening = false; pause.Stop(); pending = null; Input.Clear();
             Print(bubble.Muted ? "Silenciado." : "Activo otra vez.");
         });
+        fan = new Fan(
+            ("\uE720", "VOZ", () => Open(GetForegroundWindow())),
+            ("\uE8BD", "CHAT", () => { Open(GetForegroundWindow(), false); }),
+            ("\uE713", "RUTINAS", EditRoutines),
+            ("\uE945", "PAUSA", () => bubble.ToggleMute()));
+        bubble.Moved = () => fan.Hide();
         // Arranca escondido: solo se ve la burbuja
         Loaded += (_, _) => { bubble.Show(); WindowState = WindowState.Minimized; };
         Closed += (_, _) => Application.Current.Shutdown();
@@ -90,13 +97,21 @@ public partial class MainWindow : Window
         return IntPtr.Zero;
     }
 
-    void Open(IntPtr current)
+    void EditRoutines()
+    {
+        var file = System.IO.Path.Combine(AppContext.BaseDirectory, "rutinas.txt");
+        if (!System.IO.File.Exists(file)) System.IO.File.WriteAllText(file, "modo clase = abre word; abre youtube\n");
+        System.Diagnostics.Process.Start("notepad.exe", $"\"{file}\"");
+    }
+
+    void Open(IntPtr current, bool microphone = true)
     {
         if (current != new WindowInteropHelper(this).Handle) target = current;
         WindowState = WindowState.Normal;
         Activate();
         Input.Focus();
-        if (!bubble.Muted) _ = Listen();
+        if (microphone && !bubble.Muted) _ = Listen();
+        else listening = false;
     }
 
     void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }

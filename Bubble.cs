@@ -15,6 +15,9 @@ class Bubble : Window
 
     public bool Muted { get; private set; }
 
+    public Action ToggleMute { get; }
+    public Action Moved = () => { };
+
     public Bubble(Action open, Action muteChanged)
     {
         Width = Height = 56;
@@ -29,10 +32,10 @@ class Bubble : Window
         Cursor = Cursors.Hand;
         ToolTip = "Clic: hablar. Arrastrar: mover. Clic derecho: silenciar.";
 
-        var label = new TextBlock { Text = "PC", FontSize = 18, FontWeight = FontWeights.Bold,
+        var label = new TextBlock { Text = "✦", FontSize = 18, FontWeight = FontWeights.Bold,
             Foreground = Brushes.Cyan, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var circle = new Border { CornerRadius = new CornerRadius(28), BorderThickness = new Thickness(3),
-            BorderBrush = Brushes.Magenta, Background = new SolidColorBrush(Color.FromRgb(13, 8, 33)), Child = label };
+            BorderBrush = Brushes.DeepSkyBlue, Background = new SolidColorBrush(Color.FromRgb(13, 8, 33)), Child = label };
         Content = circle;
 
         Point start = default;
@@ -44,17 +47,19 @@ class Bubble : Window
             var delta = e.GetPosition(this) - start;
             if (!moved && delta.Length < 5) return;
             moved = true;
+            Moved();
             Left += delta.X;
             Top += delta.Y;
         };
         MouseLeftButtonUp += (_, _) => { if (!IsMouseCaptured) return; ReleaseMouseCapture(); if (!moved) open(); };
-        MouseRightButtonUp += (_, _) =>
+        ToggleMute = () =>
         {
             Muted = !Muted;
-            label.Text = Muted ? "OFF" : "PC";
+            label.Text = Muted ? "OFF" : "✦";
             label.Foreground = circle.BorderBrush = Muted ? Brushes.Gray : Brushes.Cyan;
             muteChanged();
         };
+        MouseRightButtonUp += (_, _) => ToggleMute();
     }
 
     // No roba el foco: así sabe en qué ventana estabas

@@ -29,6 +29,7 @@ static class Actions
         buscar <algo>  |  buscar en youtube <algo>
         subir volumen  |  bajar volumen  |  silenciar
         captura
+        leer (lo seleccionado)  |  callar
         minimizar  |  cerrar <ventana, o nada para la actual>
         ia <pedido libre>   (opcional, ver README)
         """;
@@ -67,6 +68,15 @@ static class Actions
         else if (lower == "subir volumen") for (int i = 0; i < 5; i++) Press(0xAF);
         else if (lower == "bajar volumen") for (int i = 0; i < 5; i++) Press(0xAE);
         else if (lower == "silenciar") Press(0xAD);
+        else if (lower == "leer")
+        {
+            Clipboard.Clear();
+            await Ctrl('C');
+            if (!Clipboard.ContainsText()) throw new ArgumentException("Selecciona primero el mensaje o correo.");
+            Voice.Speak(Clipboard.GetText());
+        }
+        else if (lower == "callar") Voice.Stop();
+        else if (lower.StartsWith("mensajes de ")) await Messages.Check(Arg(12));
         else if (lower == "captura") Press(0x5B, 0x2C); // Windows + Impr Pant
         else if (lower == "minimizar") ShowWindow(GetForegroundWindow(), 6);
         else if (lower == "cerrar" || lower.StartsWith("cerrar "))
@@ -190,7 +200,7 @@ static class Actions
     [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
 
-    static void Press(params byte[] keys)
+    public static void Press(params byte[] keys)
     {
         foreach (var k in keys) keybd_event(k, 0, 0, UIntPtr.Zero);
         foreach (var k in keys.Reverse<byte>()) keybd_event(k, 0, 2, UIntPtr.Zero);

@@ -20,6 +20,8 @@ static class Words
         ("ir a ", "ir a|ve a|anda a|cambia a|cambiate a|pasate a|muestrame|enfoca"),
         ("clic ", "clic en|click en|dale clic en|dale click en|clic|click|presiona en|pulsa en"),
         ("esperar ", "esperar|espera|esperate|aguarda|pausa"),
+        ("leer", "leer|lee|leeme|leelo|leemelo"),
+        ("callar", "callar|callate|deja de leer|para de leer|ya no leas"),
         ("buscar ", "buscar|busca|buscame|googlea"),
         ("subir volumen", "subir volumen|subir el volumen|sube el volumen|sube volumen|subele|mas volumen"),
         ("bajar volumen", "bajar volumen|bajar el volumen|baja el volumen|baja volumen|bajale|menos volumen"),
@@ -56,6 +58,8 @@ static class Words
     // Formas de pedir "lleva lo seleccionado a tal lugar"
     const string SendPattern = @"^(?:(?:porfa|porfis|por favor|oye|puedes|podes|quiero que|necesito que)[\s,]+)*(?:(?:copia|copiar|copiame|pasa|pasar|pasame|manda|mandar|mandame|envia|enviar|enviame|mueve|mover|lleva|llevar|pon|poner|ponme|pega|pegar|pegame|mete|meter|agrega|coloca|traslada|guarda|tira)\s+(?:esto|eso|todo esto|(?:este|ese|el|esta|esa|la) (?:texto|parrafo|enlace|link|url|imagen|foto|informacion|info|contenido|codigo|direccion|seleccion)(?: seleccionad[oa])?|lo seleccionado|lo marcado|lo que (?:seleccione|marque|sombree))(?:\s+y\s+(?:(?:copialo|copiala|pasalo|pasala|mandalo|mandala|envialo|enviala|muevelo|llevalo|ponlo|ponla|pegalo|pegala|metelo|agregalo|colocalo|guardalo)|pega|(?:copia|copiar|copiame|pasa|pasar|pasame|manda|mandar|mandame|envia|enviar|enviame|mueve|mover|lleva|llevar|pon|poner|ponme|pega|pegar|pegame|mete|meter|agrega|coloca|traslada|guarda|tira)))?|(?:copialo|copiala|pasalo|pasala|mandalo|mandala|envialo|enviala|muevelo|llevalo|ponlo|ponla|pegalo|pegala|metelo|agregalo|colocalo|guardalo)|(?:copia|copiar|copiame) y (?:pega|pegar|pegalo)|copia|copiar|copiame)\s+(?:a|al|en|para|hacia|dentro de)\s+(?:(?:el|la|un|una|mi)\s+)?(?:(?:app|aplicacion|programa|ventana) (?:de )?)?(.+?)(?:[\s,]+(?:porfa|porfis|por favor))?(?:\s+y\s+(.+?))?[\s.!]*$";
 
+    const string MessagePattern = @"^[\s¿]*(?:(?:oye|porfa)[\s,]+)?(?:dime si |revisa si |mira si )?(?:me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo) |(?:tengo|hay) (?:un )?(?:mensajes?|correos?|algo) de |(?=.+ me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo)[\s?.!]*$))(.+?)(?: me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo))?[\s?.!]*$";
+
     static string Plain(string s) => new(s.ToLowerInvariant().Select(c => c switch
     {
         'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', _ => c
@@ -77,6 +81,13 @@ static class Words
                 result.Add("pegar en " + (place == "msedge" ? "edge" : place));
                 // Si después pides otra cosa ("... y minimiza"), sigue con ella
                 rest = send.Groups[2].Success ? rest.Substring(send.Groups[2].Index, send.Groups[2].Length) : "";
+            }
+            var ask = Regex.Match(Plain(rest), MessagePattern);
+            if (ask.Success && !Regex.IsMatch(Plain(rest), "^(escrib|pon|copia|busca|anota)"))
+            {
+                var who = rest.Substring(ask.Groups[1].Index, ask.Groups[1].Length);
+                result.Add("mensajes de " + Regex.Replace(who, "^(el|la|mi) ", "", RegexOptions.IgnoreCase));
+                continue;
             }
             while (rest.Length > 0)
             {
@@ -110,7 +121,7 @@ static class Words
             // "copia este texto" se refiere a lo seleccionado, no a esas palabras
             if (command == "copiar")
                 arg = Regex.Replace(arg, @"^(esto|eso|este texto|ese texto|el texto( seleccionado)?|lo seleccionado|lo marcado)(?=\s+y\s|[\s.!]*$)[\s.!]*", "", RegexOptions.IgnoreCase);
-            if (command is "subir volumen" or "bajar volumen" or "silenciar" or "captura" or "minimizar") return command;
+            if (command is "subir volumen" or "bajar volumen" or "silenciar" or "captura" or "minimizar" or "leer" or "callar") return command;
             if (command == "cerrar ")
                 arg = Regex.Replace(arg, @"^(?:(?:esto|esta|la|el)\s*)*(?:ventana\b)?\s*", "", RegexOptions.IgnoreCase);
             if (command is "escribir " or "copiar")
