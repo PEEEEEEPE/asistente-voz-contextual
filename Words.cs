@@ -39,8 +39,22 @@ static class Words
         ["paint"] = "paint|pain|dibujo",
         ["word"] = "word|wor|guord",
         ["excel"] = "excel|exel",
-        ["configuracion"] = "configuracion|ajustes"
+        ["configuracion"] = "configuracion|ajustes",
+        ["opera"] = "opera|opera gx|opera ge equis|opera gx browser|navegador opera",
+        ["spotify"] = "spotify|espotify|spotifai|espotifai",
+        ["steam"] = "steam|estim|stim|esteam",
+        ["discord"] = "discord|discor|discordia",
+        ["bloodstrike"] = "bloodstrike|blood strike|blod strike|blad strike",
+        ["roblox"] = "roblox|roblos|robloc",
+        ["minecraft"] = "minecraft|maincra|mincraft|maincraft",
+        ["powerpoint"] = "powerpoint|power point|pauer point|diapositivas",
+        ["visual studio code"] = "visual studio code|vs code|visual code",
+        ["telegram"] = "telegram|telegran",
+        ["zoom"] = "zoom|sum"
     };
+
+    // Formas de pedir "lleva lo seleccionado a tal lugar"
+    const string SendPattern = @"^(?:(?:porfa|porfis|por favor|oye|puedes|podes|quiero que|necesito que)[\s,]+)*(?:(?:copia|copiar|copiame|pasa|pasar|pasame|manda|mandar|mandame|envia|enviar|enviame|mueve|mover|lleva|llevar|pon|poner|ponme|pega|pegar|pegame|mete|meter|agrega|coloca|traslada|guarda|tira)\s+(?:esto|eso|todo esto|(?:este|ese|el|esta|esa|la) (?:texto|parrafo|enlace|link|url|imagen|foto|informacion|info|contenido|codigo|direccion|seleccion)(?: seleccionad[oa])?|lo seleccionado|lo marcado|lo que (?:seleccione|marque|sombree))(?:\s+y\s+(?:(?:copialo|copiala|pasalo|pasala|mandalo|mandala|envialo|enviala|muevelo|llevalo|ponlo|ponla|pegalo|pegala|metelo|agregalo|colocalo|guardalo)|pega|(?:copia|copiar|copiame|pasa|pasar|pasame|manda|mandar|mandame|envia|enviar|enviame|mueve|mover|lleva|llevar|pon|poner|ponme|pega|pegar|pegame|mete|meter|agrega|coloca|traslada|guarda|tira)))?|(?:copialo|copiala|pasalo|pasala|mandalo|mandala|envialo|enviala|muevelo|llevalo|ponlo|ponla|pegalo|pegala|metelo|agregalo|colocalo|guardalo)|(?:copia|copiar|copiame) y (?:pega|pegar|pegalo)|copia|copiar|copiame)\s+(?:a|al|en|para|hacia|dentro de)\s+(?:(?:el|la|un|una|mi)\s+)?(?:(?:app|aplicacion|programa|ventana) (?:de )?)?(.+?)(?:[\s,]+(?:porfa|porfis|por favor))?(?:\s+y\s+(.+?))?[\s.!]*$";
 
     static string Plain(string s) => new(s.ToLowerInvariant().Select(c => c switch
     {
@@ -54,6 +68,16 @@ static class Words
         foreach (var part in Regex.Split(text, @"\s*(?:;| y luego | y despu[eé]s )\s*", RegexOptions.IgnoreCase))
         {
             var rest = part.Trim();
+            // "copia esto a bloc de notas": copiar lo seleccionado y pegarlo en ese lugar
+            var send = Regex.Match(Plain(rest), SendPattern);
+            if (send.Success)
+            {
+                var place = Program(rest.Substring(send.Groups[1].Index, send.Groups[1].Length));
+                result.Add("copiar");
+                result.Add("pegar en " + (place == "msedge" ? "edge" : place));
+                // Si después pides otra cosa ("... y minimiza"), sigue con ella
+                rest = send.Groups[2].Success ? rest.Substring(send.Groups[2].Index, send.Groups[2].Length) : "";
+            }
             while (rest.Length > 0)
             {
                 // Separa en " y " solo si sigue otra orden y no es texto a escribir

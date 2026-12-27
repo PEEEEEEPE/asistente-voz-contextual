@@ -53,7 +53,7 @@ static class Actions
         else if (lower.StartsWith("copiar ")) Clipboard.SetText(Arg(7));
         else if (lower == "copiar") await Ctrl('C');
         else if (lower == "pegar") await Ctrl('V');
-        else if (lower.StartsWith("pegar en ")) { Focus(Arg(9)); await Task.Delay(400); await Ctrl('V'); }
+        else if (lower.StartsWith("pegar en ")) { await GoTo(Arg(9)); await Ctrl('V'); }
         else if (lower == "seleccionar todo") await Ctrl('A');
         else if (lower.StartsWith("clic "))
         {
@@ -105,7 +105,7 @@ static class Actions
 
     static async Task Open(string name)
     {
-        var file = Aliases.GetValueOrDefault(name) ?? FindShortcut(name) ?? name;
+        var file = Aliases.GetValueOrDefault(name) ?? FindApp(name) ?? FindShortcut(name) ?? name;
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception) { await Search(name); }
     }
@@ -122,15 +122,58 @@ static class Actions
         await Ctrl('V');
     }
 
+    // Busca en la misma lista de aplicaciones que muestra Windows
+    static string? FindApp(string name)
+    {
+        if (name.IndexOfAny(new[] { '.', ':', '\\' }) >= 0) return null; // es una web o una ruta
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        try
+        {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+            string? best = null;
+            int length = int.MaxValue;
+            foreach (dynamic app in shell.NameSpace("shell:AppsFolder").Items())
+            {
+                string title = app.Name;
+                if (title.Length < length && words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase)))
+                {
+                    best = @"shell:AppsFolder\" + (string)app.Path;
+                    length = title.Length;
+                }
+            }
+            return best;
+        }
+        catch { return null; } // si la laptop no lo permite, sigue con los accesos directos
+    }
+
     // Busca el programa entre los accesos directos del menú Inicio
     static string? FindShortcut(string name)
     {
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
-        return new[] { Environment.SpecialFolder.StartMenu, Environment.SpecialFolder.CommonStartMenu }
-            .SelectMany(f => Directory.EnumerateFiles(Environment.GetFolderPath(f), "*.lnk", options))
+        return new[] { Environment.SpecialFolder.StartMenu, Environment.SpecialFolder.CommonStartMenu,
+                Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory }
+            .SelectMany(f => Directory.EnumerateFiles(Environment.GetFolderPath(f), "*", options))
+            .Where(p => Path.GetExtension(p).ToLower() is ".lnk" or ".url" or ".bat")
             .Where(p => Path.GetFileNameWithoutExtension(p).Contains(name, StringComparison.OrdinalIgnoreCase))
             .OrderBy(p => Path.GetFileNameWithoutExtension(p).Length)
             .FirstOrDefault();
+    }
+
+    // Va a la ventana; si no está abierta, abre la app y espera a que aparezca
+    static async Task GoTo(string name)
+    {
+        try { Focus(name); }
+        catch (ArgumentException)
+        {
+            await Open(name);
+            for (int attempt = 0; ; attempt++)
+            {
+                await Task.Delay(1000);
+                try { Focus(name); break; }
+                catch (ArgumentException) when (attempt < 7) { }
+            }
+        }
+        await Task.Delay(600);
     }
 
     static void Focus(string title)
