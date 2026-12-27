@@ -135,6 +135,7 @@ public partial class MainWindow : Window
                 Comfort.StartWithWindows(on);
                 Print(on ? "Me abriré al encender la laptop." : "Ya no me abriré solo.");
             }
+            else if (Routes.Commands(text) is List<string> pages) await Run(pages);
             else if (Comfort.Routine(text.TrimEnd('.', '!')) is string routine) await Run(Words.Understand(routine));
             else if (text.StartsWith("ia ", StringComparison.OrdinalIgnoreCase)) await AskAi(text[3..]);
             else

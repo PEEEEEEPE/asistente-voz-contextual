@@ -22,7 +22,8 @@ static class Actions
         copiar              (copia lo seleccionado)
         seleccionar todo
         pegar  |  pegar en <ventana>
-        clic <x> <y>
+        clic <x> <y>  |  pulsar <nombre de botón o menú>
+        Archivo > Guardar como   (rutas en la app abierta)
         esperar <segundos>
         Encadena con ";" o " y luego ".
         buscar <algo>  |  buscar en youtube <algo>
@@ -57,10 +58,9 @@ static class Actions
         else if (lower.StartsWith("clic "))
         {
             var p = Arg(5).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            SetCursorPos(int.Parse(p[0]), int.Parse(p[1]));
-            mouse_event(2, 0, 0, 0, UIntPtr.Zero);
-            mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+            Click(int.Parse(p[0]), int.Parse(p[1]));
         }
+        else if (lower.StartsWith("pulsar ")) await Ui.Press(Arg(7));
         else if (lower.StartsWith("esperar ")) await Task.Delay(TimeSpan.FromSeconds(int.Parse(Arg(8))));
         else if (lower.StartsWith("buscar ")) { Web(Arg(7)); await Task.Delay(2000); }
         else if (lower == "subir volumen") for (int i = 0; i < 5; i++) Press(0xAF);
@@ -75,6 +75,13 @@ static class Actions
             if (h != GetShellWindow()) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); // cerrar como con la X
         }
         else throw new ArgumentException($"No entiendo \"{command}\". Escribe \"ayuda\".");
+    }
+
+    public static void Click(int x, int y)
+    {
+        SetCursorPos(x, y);
+        mouse_event(2, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(4, 0, 0, 0, UIntPtr.Zero);
     }
 
     static async Task Open(string name)
@@ -117,7 +124,7 @@ static class Actions
         SetForegroundWindow(h);
     }
 
-    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
 

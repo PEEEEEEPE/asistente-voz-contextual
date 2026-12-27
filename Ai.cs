@@ -34,7 +34,7 @@ static class Ai
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var text = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
         // Las líneas que no son un comando pertenecen al "escribir" anterior
-        string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "silenciar", "captura", "minimizar", "cerrar" };
+        string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "pulsar ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "silenciar", "captura", "minimizar", "cerrar" };
         var plan = new List<string>();
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {

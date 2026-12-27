@@ -93,6 +93,7 @@ static class Words
                 return arg.Length == 0 ? command.Trim() : command.Trim() + " " + arg;
 
             arg = Regex.Replace(arg, @"[\s,]*\b(porfa|porfis|por favor)\b[\s.!]*$", "", RegexOptions.IgnoreCase);
+            if (command == "clic " && !arg.Any(char.IsDigit)) return "pulsar " + arg;
             if (command is "clic " or "esperar ")
                 return command + string.Join(" ", Regex.Matches(arg, @"\d+").Select(m => m.Value));
             if (command is "pegar en " or "ir a ")
