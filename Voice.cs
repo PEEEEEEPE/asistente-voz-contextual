@@ -4,6 +4,8 @@ namespace AsistentePC;
 static class Voice
 {
     static dynamic? voice;
+    public static event Action? Started;
+    public static bool Speaking => voice != null && voice.Status.RunningState != 1;
 
     public static void Speak(string text)
     {
@@ -20,6 +22,7 @@ static class Voice
             }
         }
         voice.Speak(text, 3); // en segundo plano, cortando lo anterior
+        Started?.Invoke();
     }
 
     public static void Stop() => voice?.Speak("", 3);

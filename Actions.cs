@@ -38,10 +38,38 @@ static class Actions
     static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["bloc de notas"] = "notepad", ["block de notas"] = "notepad", ["calculadora"] = "calc", ["explorador"] = "explorer",
-        ["paint"] = "mspaint", ["word"] = "winword", ["configuracion"] = "ms-settings:",
-        // Tus favoritos: agrega los que quieras
-        ["youtube"] = "https://youtube.com", ["gmail"] = "https://mail.google.com",
-        ["whatsapp"] = "https://web.whatsapp.com"
+        ["paint"] = "mspaint", ["word"] = "winword", ["configuracion"] = "ms-settings:"
+    };
+
+    // Si la app no está instalada, se abre su página
+    static readonly Dictionary<string, string> Sites = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["youtube"] = "https://youtube.com",
+        ["gmail"] = "https://mail.google.com",
+        ["whatsapp"] = "https://web.whatsapp.com",
+        ["netflix"] = "https://netflix.com",
+        ["tiktok"] = "https://tiktok.com",
+        ["instagram"] = "https://instagram.com",
+        ["facebook"] = "https://facebook.com",
+        ["drive"] = "https://drive.google.com",
+        ["classroom"] = "https://classroom.google.com",
+        ["docs"] = "https://docs.google.com",
+        ["maps"] = "https://maps.google.com",
+        ["traductor"] = "https://translate.google.com",
+        ["canva"] = "https://canva.com",
+        ["chatgpt"] = "https://chatgpt.com",
+        ["claude"] = "https://claude.ai",
+        ["gemini"] = "https://gemini.google.com",
+        ["github"] = "https://github.com",
+        ["wikipedia"] = "https://es.wikipedia.org",
+        ["duolingo"] = "https://duolingo.com",
+        ["teams"] = "https://teams.microsoft.com",
+        ["outlook"] = "https://outlook.live.com",
+        ["twitch"] = "https://twitch.tv",
+        ["twitter"] = "https://x.com",
+        ["pinterest"] = "https://pinterest.com",
+        ["spotify"] = "https://open.spotify.com",
+        ["discord"] = "https://discord.com/app",
     };
 
     public static async Task Execute(string command)
@@ -119,7 +147,7 @@ static class Actions
 
     static async Task Open(string name)
     {
-        var file = Aliases.GetValueOrDefault(name) ?? FindApp(name) ?? FindShortcut(name) ?? name;
+        var file = Aliases.GetValueOrDefault(name) ?? FindApp(name) ?? FindShortcut(name) ?? Sites.GetValueOrDefault(name) ?? name;
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception) { await Search(name); }
     }

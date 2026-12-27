@@ -15,6 +15,17 @@ public partial class MainWindow : Window
     bool busy;
     Bubble bubble = null!;
     Fan fan = null!;
+    // Si no dices nada, el micrófono se cierra solo
+    readonly System.Windows.Threading.DispatcherTimer giveUp = new() { Interval = TimeSpan.FromSeconds(20) };
+    bool VoiceOnly => Left < -5000; // la ventana está activa pero fuera de la pantalla
+
+    void ShowPanel()
+    {
+        Left = (SystemParameters.WorkArea.Width - Width) / 2;
+        Top = (SystemParameters.WorkArea.Height - Height) / 2;
+        Show();
+        WindowState = WindowState.Normal;
+    }
     string last = "";             // para repetir con flecha arriba
     bool listening;              // se abrió con el atajo: ejecutar al dejar de hablar
     readonly System.Windows.Threading.DispatcherTimer pause = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -42,6 +53,7 @@ public partial class MainWindow : Window
         // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
+        giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
         IsVisibleChanged += (_, _) => Trim();
         Input.PreviewKeyDown += (_, e) =>
         {
@@ -108,14 +120,21 @@ public partial class MainWindow : Window
     void Open(IntPtr current, bool microphone = true)
     {
         if (current != new WindowInteropHelper(this).Handle) target = current;
-        Show();
-        WindowState = WindowState.Normal;
+        if (microphone && !bubble.Muted)
+        {
+            Left = -10000;
+            Show();
+            Input.Clear();
+            giveUp.Stop(); giveUp.Start();
+        }
+        else ShowPanel();
         Activate();
         Input.Focus();
         if (microphone && !bubble.Muted) _ = Listen();
         else listening = false;
     }
 
+    void Say(string text) { Print(text); Voice.Speak(text); }
     void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }
     void Drag(object s, MouseButtonEventArgs e) => DragMove();
     void CloseApp(object s, RoutedEventArgs e) => Hide(); // queda el cuadrito
@@ -138,6 +157,17 @@ public partial class MainWindow : Window
         busy = true;
         bubble.Face("piensa");
         bool failed = false;
+        giveUp.Stop();
+        // Saludos y gracias: responde con carita
+        var said = text.ToLower().Trim('¿', '?', '¡', '!', '.', ' ');
+        if (said is "hola" or "gracias" or "muchas gracias" or "te quiero")
+        {
+            Voice.Speak(said == "hola" ? "Hola, ¿qué hacemos?" : "Con gusto");
+            if (VoiceOnly) Hide();
+            busy = false;
+            bubble.Face(said == "hola" ? "feliz" : "amor");
+            return;
+        }
         try
         {
             if (pending != null)
@@ -166,7 +196,7 @@ public partial class MainWindow : Window
                 if (commands.Count > 0 && !IsCommand(commands[0]))
                 {
                     if (Environment.GetEnvironmentVariable("AI_MODEL") != null) await AskAi(text);
-                    else Print("No entendí esa orden. Escribe \"ayuda\", o \"busca ...\" para ir a Google.");
+                    else Say("No entendí esa orden. Escribe \"ayuda\", o \"busca ...\" para ir a Google.");
                 }
                 else try { await Run(commands); }
                 // Si un pedido suelto no se entiende, lo interpreta la IA
@@ -178,7 +208,14 @@ public partial class MainWindow : Window
             }
         }
         catch (Exception ex) { failed = true; Print("Error: " + ex.Message); }
-        finally { busy = false; bubble.Face(failed ? "triste" : "feliz"); }
+        finally
+        {
+            busy = false;
+            bubble.Face(failed ? "triste" : "feliz");
+            // Solo aparece la ventana si hay algo que leer o confirmar
+            if (pending != null || failed || said == "ayuda") ShowPanel();
+            else if (VoiceOnly) Hide();
+        }
     }
 
     static bool IsCommand(string command) =>
@@ -196,7 +233,7 @@ public partial class MainWindow : Window
         // Sin clave de IA, solo avisa
         if (Environment.GetEnvironmentVariable("AI_MODEL") == null)
         {
-            Print("Para responder preguntas falta activar la IA (ver README). O escribe \"busca ...\".");
+            Say("Para responder preguntas falta activar la IA (ver README). O escribe \"busca ...\".");
             return;
         }
         Print("Pensando...");
@@ -236,7 +273,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            Show();
+            ShowPanel();
             throw;
         }
     }
