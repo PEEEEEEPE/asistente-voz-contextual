@@ -1,5 +1,10 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -8,8 +13,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publicar
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AsistentePC
-          path: publicar
+      - run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=1.0.${{ github.run_number }} -o publicar
+      - run: gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática"
+        env:
+          GH_TOKEN: ${{ github.token }}
