@@ -26,7 +26,11 @@ static class Ui
                 new PropertyCondition(AutomationElement.NameProperty, option, PropertyConditionFlags.IgnoreCase));
             if (found != null) return found;
         }
-        return null;
+        // Algunos botones tienen texto extra después del nombre
+        return window.FindAll(TreeScope.Descendants, Condition.TrueCondition)
+            .Cast<AutomationElement>()
+            .FirstOrDefault(e => e.Current.Name.StartsWith(name, StringComparison.CurrentCultureIgnoreCase)
+                && (e.TryGetCurrentPattern(InvokePattern.Pattern, out _) || e.TryGetCurrentPattern(SelectionItemPattern.Pattern, out _)));
     }
 
     static void Activate(AutomationElement item)

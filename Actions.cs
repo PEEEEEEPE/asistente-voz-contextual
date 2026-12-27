@@ -60,6 +60,7 @@ static class Actions
             var p = Arg(5).Split(' ', StringSplitOptions.RemoveEmptyEntries);
             Click(int.Parse(p[0]), int.Parse(p[1]));
         }
+        else if (lower.StartsWith("ajustes ")) await Settings(Arg(8).Split('>'));
         else if (lower.StartsWith("pulsar ")) await Ui.Press(Arg(7));
         else if (lower.StartsWith("esperar ")) await Task.Delay(TimeSpan.FromSeconds(int.Parse(Arg(8))));
         else if (lower.StartsWith("buscar ")) { Web(Arg(7)); await Task.Delay(2000); }
@@ -75,6 +76,24 @@ static class Actions
             if (h != GetShellWindow()) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); // cerrar como con la X
         }
         else throw new ArgumentException($"No entiendo \"{command}\". Escribe \"ayuda\".");
+    }
+
+    // Primero el enlace directo; si la laptop no lo admite, navega como lo harías tú
+    static async Task Settings(string[] steps)
+    {
+        var page = Routes.Page(steps[^1]);
+        if (page != null)
+            try
+            {
+                Process.Start(new ProcessStartInfo("ms-settings:" + page) { UseShellExecute = true });
+                await Task.Delay(1500);
+                return;
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+
+        Press(0x5B, 0x49); // Windows + I
+        await Task.Delay(2500);
+        foreach (var step in steps.Skip(1)) await Ui.Press(step.Trim());
     }
 
     public static void Click(int x, int y)
