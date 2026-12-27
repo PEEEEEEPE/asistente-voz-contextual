@@ -25,7 +25,7 @@ static class Screen
     [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
 
     public static readonly Regex Asks = new(
-        @"^(?!.*captura)(?!\s*(escrib|busca|anota|pon )).*(pantalla|estoy viendo|lo que veo|qu[eé] ves|mira (esto|eso))",
+        @"^(?!.*captura)(?!\s*(escrib|busca|anota|pon )).*(pantalla|estoy viendo|estoy haciendo|lo que veo|lo que hago|qu[eé] ves|puedes ver|mira (esto|eso|lo))",
         RegexOptions.IgnoreCase);
 
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(90) };
