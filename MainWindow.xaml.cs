@@ -157,11 +157,11 @@ public partial class MainWindow : Window
             else
             {
                 var commands = Words.Understand(text);
-                // Frase desconocida: la IA la entiende; sin IA, se busca en Google
+                // Frase desconocida: la IA la entiende; sin IA, se avisa
                 if (commands.Count > 0 && !IsCommand(commands[0]))
                 {
                     if (Environment.GetEnvironmentVariable("AI_MODEL") != null) await AskAi(text);
-                    else await Run(new() { "buscar " + text });
+                    else Print("No entendí esa orden. Escribe \"ayuda\", o \"busca ...\" para ir a Google.");
                 }
                 else try { await Run(commands); }
                 // Si un pedido suelto no se entiende, lo interpreta la IA
@@ -188,8 +188,12 @@ public partial class MainWindow : Window
 
     async Task Reply(string question)
     {
-        // Sin clave de IA, muestra la búsqueda en Google
-        if (Environment.GetEnvironmentVariable("AI_MODEL") == null) { await Run(new() { "buscar " + question }); return; }
+        // Sin clave de IA, solo avisa
+        if (Environment.GetEnvironmentVariable("AI_MODEL") == null)
+        {
+            Print("Para responder preguntas falta activar la IA (ver README). O escribe \"busca ...\".");
+            return;
+        }
         Print("Pensando...");
         var answer = await Ai.Answer(question);
         Print(answer);
