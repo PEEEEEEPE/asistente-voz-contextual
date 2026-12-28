@@ -24,19 +24,32 @@ class Ghost : Window
         var canvas = new Canvas();
         window.Content = canvas;
 
-        var ghost = new Canvas { Width = 70, Height = 64, RenderTransformOrigin = new Point(0.5, 0.5) };
-        ghost.Children.Add(new System.Windows.Shapes.Path { Fill = Brushes.GhostWhite, Stroke = Brushes.Aqua, StrokeThickness = 2,
-            Data = Geometry.Parse("M10,60 L10,30 C10,-6 60,-6 60,30 L60,60 L52,52 L43,60 L35,52 L27,60 L18,52 Z") });
-        foreach (var x in new[] { 22, 40 })
+        // Fantasma con volumen, de perfil: la cara va hacia donde vuela
+        var ghost = new Canvas { Width = 76, Height = 68, RenderTransformOrigin = new Point(0.5, 0.5),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Aqua, BlurRadius = 16, ShadowDepth = 0 } };
+        var light = new RadialGradientBrush { GradientOrigin = new Point(0.68, 0.25), Center = new Point(0.6, 0.38), RadiusX = 0.75, RadiusY = 0.75 };
+        light.GradientStops.Add(new GradientStop(Colors.White, 0));
+        light.GradientStops.Add(new GradientStop(Color.FromRgb(190, 235, 245), 0.55));
+        light.GradientStops.Add(new GradientStop(Color.FromRgb(70, 130, 170), 1));
+        ghost.Children.Add(new System.Windows.Shapes.Path { Fill = light, Data = Geometry.Parse("M18,58 C0,66 4,50 15,42 C14,16 28,2 46,2 C65,2 74,18 73,36 C72,54 66,68 56,60 C52,70 43,70 39,60 C33,70 23,68 18,58 Z") });
+        void Dot(double x, double y, double w, double h, Brush fill)
         {
-            var eye = new Ellipse { Width = 9, Height = 13, Fill = Brushes.Black };
-            Canvas.SetLeft(eye, x); Canvas.SetTop(eye, 20);
-            ghost.Children.Add(eye);
+            var e = new Ellipse { Width = w, Height = h, Fill = fill };
+            Canvas.SetLeft(e, x); Canvas.SetTop(e, y);
+            ghost.Children.Add(e);
         }
+        Dot(52, 20, 9, 15, Brushes.Black); Dot(66, 21, 5, 13, Brushes.Black);   // el ojo lejano se ve más angosto
+        Dot(56, 22, 3, 4, Brushes.White); Dot(68, 23, 2, 3, Brushes.White);
+        Dot(36, 8, 14, 8, new SolidColorBrush(Color.FromArgb(200, 255, 255, 255))); // brillo
+        Dot(34, 40, 17, 11, new SolidColorBrush(Color.FromRgb(160, 215, 232)));      // manita
+        bool left = toX < fromX;
+        var flip = new ScaleTransform(left ? -1 : 1, 1);
         Canvas.SetLeft(ghost, 55); Canvas.SetTop(ghost, 58);
         var sway = new RotateTransform();
         var size = new ScaleTransform(1, 1);
-        ghost.RenderTransform = new TransformGroup { Children = { size, sway } };
+        ghost.RenderTransform = new TransformGroup { Children = { size, flip, sway } };
+        double lean = left ? 30 : -30; // inclinado hacia arriba, como volando
+        sway.Angle = lean;
         canvas.Children.Add(ghost);
         window.Show();
 
@@ -50,7 +63,7 @@ class Ghost : Window
         window.BeginAnimation(LeftProperty, new DoubleAnimation(toX - 90, Ms(900)) { EasingFunction = ease });
         window.BeginAnimation(TopProperty, new DoubleAnimation(toY - 90, Ms(900)) { EasingFunction = ease });
         sway.BeginAnimation(RotateTransform.AngleProperty,
-            new DoubleAnimation(-18, 18, Ms(225)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
+            new DoubleAnimation(lean - 10, lean + 10, Ms(225)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
         // Deja una estela de luces
         for (int i = 0; i < 14; i++)
         {

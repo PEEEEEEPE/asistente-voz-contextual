@@ -15,7 +15,7 @@ class GamePill : Window
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
 
-    static readonly Brush Green = new SolidColorBrush(Color.FromRgb(56, 230, 165));
+    static readonly Brush Green = new SolidColorBrush(Color.FromRgb(0, 240, 255));
     readonly Border pill;
     readonly List<ScaleTransform> bars = new();
     readonly DispatcherTimer wave = new() { Interval = TimeSpan.FromMilliseconds(100) };
@@ -27,9 +27,19 @@ class GamePill : Window
         Topmost = true; ShowInTaskbar = false; ShowActivated = false;
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        row.Children.Add(new Ellipse { Width = 26, Height = 26, Stroke = Green, StrokeThickness = 3.5 });
-        row.Children.Add(new TextBlock { Text = "● AI", Foreground = Brushes.White, FontSize = 12,
-            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 12, 0) });
+        // Nuestra carita en miniatura, que parpadea
+        var eyes = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var blink = new ScaleTransform(1, 1);
+        for (int i = 0; i < 2; i++)
+            eyes.Children.Add(new Rectangle { Width = 9, Height = 11, RadiusX = 4, RadiusY = 4, Fill = Green, Margin = new Thickness(2, 0, 2, 0) });
+        eyes.RenderTransform = blink; eyes.RenderTransformOrigin = new Point(0.5, 0.5);
+        row.Children.Add(new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(11), Background = Brushes.Black,
+            BorderBrush = Brushes.DeepSkyBlue, BorderThickness = new Thickness(1.5), Child = eyes, Margin = new Thickness(0, 0, 14, 0) });
+        var closing = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromSeconds(4) };
+        closing.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.92)));
+        closing.KeyFrames.Add(new LinearDoubleKeyFrame(0.1, KeyTime.FromPercent(0.95)));
+        closing.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromPercent(1)));
+        blink.BeginAnimation(ScaleTransform.ScaleYProperty, closing);
         foreach (var height in new double[] { 6, 12, 8, 18, 26, 14, 8, 16, 10, 5 })
         {
             var scale = new ScaleTransform(1, 0.35);
@@ -40,7 +50,7 @@ class GamePill : Window
         }
         pill = new Border { Width = 210, Height = 46, CornerRadius = new CornerRadius(23), Child = row, Opacity = 0.92,
             Background = new SolidColorBrush(Color.FromRgb(10, 12, 16)), BorderThickness = new Thickness(1.5),
-            BorderBrush = Brushes.DimGray, RenderTransformOrigin = new Point(0.5, 0.5) };
+            BorderBrush = Brushes.DeepSkyBlue, RenderTransformOrigin = new Point(0.5, 0.5) };
         Content = pill;
         pill.MouseLeftButtonUp += (_, _) => talk();
 
