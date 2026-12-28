@@ -101,7 +101,7 @@ public partial class MainWindow : Window
             ("\uE7BE", "ESTUDIO", ToggleStudyPanel));
         bubble.Moved = () => fan.Hide();
         // Arranca escondido: solo se ve la burbuja
-        Loaded += (_, _) => { bubble.Show(); Hide(); };
+        Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); };
         Closed += (_, _) => Application.Current.Shutdown();
     }
 
@@ -129,7 +129,9 @@ public partial class MainWindow : Window
     {
         if (msg == 0x0312) // WM_HOTKEY
         {
-            Open(GetForegroundWindow());
+            // En un juego no abre ventanas: solo escucha
+            if (InGame) { target = GetForegroundWindow(); _ = Listen(); }
+            else Open(GetForegroundWindow());
             handled = true;
         }
         return IntPtr.Zero;
