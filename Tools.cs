@@ -1,0 +1,114 @@
+using System.Data;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Threading;
+
+namespace AsistentePC;
+
+public partial class MainWindow
+{
+    readonly DispatcherTimer pomodoro = new();
+    bool resting, exam;
+    StudyPanel? studyPanel;
+
+    void ToggleStudyPanel()
+    {
+        studyPanel ??= new StudyPanel(async command =>
+        {
+            var current = GetForegroundWindow();
+            if (current != new System.Windows.Interop.WindowInteropHelper(this).Handle) target = current;
+            Input.Text = command;
+            await Submit();
+        });
+        if (studyPanel.IsVisible) studyPanel.Hide(); else studyPanel.Show();
+    }
+
+    void Tell(string text) { ShowPanel(); Print(text); Voice.Speak(text); }
+
+    void Remind(TimeSpan wait, string what)
+    {
+        var timer = new DispatcherTimer { Interval = wait };
+        timer.Tick += (_, _) => { timer.Stop(); bubble.Face("sorpresa"); Tell("Recordatorio: " + what); };
+        timer.Start();
+    }
+
+    void Pomodoro()
+    {
+        pomodoro.Interval = TimeSpan.FromMinutes(resting ? 5 : 25);
+        pomodoro.Start();
+        Voice.Speak(resting ? "Descansa cinco minutos" : "A estudiar veinticinco minutos");
+    }
+
+    // Devuelve true si la orden era de estudio
+    async Task<bool> StudyTools(string said)
+    {
+        var t = said.Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u');
+
+        if (t == "modo estudio")
+        {
+            resting = false;
+            pomodoro.Stop();
+            pomodoro.Tick -= NextRound;
+            pomodoro.Tick += NextRound;
+            Pomodoro();
+        }
+        else if (t is "termina" or "termina el estudio" or "termina el examen")
+        {
+            pomodoro.Stop(); exam = false; Ai.Forget();
+            Voice.Speak("Listo, terminamos");
+        }
+        else if (Regex.Match(t, @"^(?:avisame|recuerdame)(.*?) en (\d+) (minuto|hora)s?(.*)$") is { Success: true } m)
+        {
+            int n = int.Parse(m.Groups[2].Value);
+            var what = (m.Groups[1].Value + m.Groups[4].Value).Trim();
+            Remind(m.Groups[3].Value == "hora" ? TimeSpan.FromHours(n) : TimeSpan.FromMinutes(n), what.Length > 0 ? what : "ya pasó el tiempo");
+            Voice.Speak("Te aviso");
+        }
+        else if (t is "que me toca hoy" or "editar horario")
+        {
+            var file = Path.Combine(AppContext.BaseDirectory, "horario.txt");
+            if (!File.Exists(file)) File.WriteAllText(file, "lunes: \nmartes: \nmiércoles: \njueves: \nviernes: \nsábado: \ndomingo: \n");
+            var day = System.Globalization.CultureInfo.GetCultureInfo("es-MX").DateTimeFormat.GetDayName(DateTime.Today.DayOfWeek);
+            if (t == "editar horario") System.Diagnostics.Process.Start("notepad.exe", $"\"{file}\"");
+            else Tell(File.ReadLines(file).FirstOrDefault(l => l.StartsWith(day, StringComparison.OrdinalIgnoreCase)) ?? "No hay nada anotado para hoy");
+        }
+        else if (Regex.Match(t, @"^cuanto es ([\d\.]+) ?(?:%|por ciento) de ([\d\.]+)$") is { Success: true } p)
+            Tell(Compute($"{p.Groups[1].Value} * {p.Groups[2].Value} / 100.0"));
+        else if (Regex.Match(t, @"^cuanto es ([\d\.\s+\-*/x()]|por|mas|menos|entre)+$").Success && t.Any(char.IsDigit))
+            Tell(Compute(t[10..].Replace("por", "*").Replace("x", "*").Replace("menos", "-").Replace("mas", "+").Replace("entre", "*1.0/")));
+        else if (Regex.Match(t, @"^ponte (azul|morado|verde|rojo|rosa|amarillo)$") is { Success: true } c)
+            bubble.Tint(c.Groups[1].Value);
+        else if (t.StartsWith("traduce"))
+        {
+            var text = await Selection();
+            Tell(await Ai.Send("Traduce el texto al idioma que pide esta orden: " + said + ". Responde solo la traducción.", text));
+        }
+        else if (t.StartsWith("examen"))
+        {
+            var topic = t.Length > 6 ? said[6..] : await Selection();
+            exam = true; Ai.Forget();
+            Tell(await Ai.Chat(ExamRules, "Tema: " + topic));
+        }
+        else if (exam) Tell(await Ai.Chat(ExamRules, said));
+        else return false;
+        return true;
+    }
+
+    const string ExamRules = "Eres un profesor. Haz una sola pregunta a la vez sobre el tema. Cuando respondan, di si está bien, corrige en una frase y haz la siguiente. En español.";
+
+    void NextRound(object? s, EventArgs e) { pomodoro.Stop(); resting = !resting; bubble.Face("sorpresa"); Pomodoro(); }
+
+    static string Compute(string expression)
+    {
+        using var table = new DataTable();
+        return "Es " + Convert.ToDouble(table.Compute(expression, "")).ToString("0.##");
+    }
+
+    async Task<string> Selection()
+    {
+        Clipboard.Clear();
+        await Run(new() { "copiar" });
+        return Clipboard.ContainsText() ? Clipboard.GetText() : throw new InvalidOperationException("Selecciona primero un texto.");
+    }
+}

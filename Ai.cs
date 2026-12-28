@@ -10,8 +10,22 @@ static class Ai
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(90) };
 
     // Responde preguntas en pocas frases
-    public static Task<string> Answer(string question) => Send(
+    public static Task<string> Answer(string question) => Chat(
         $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}.", question);
+
+    static readonly List<(string Role, string Text)> history = new();
+    public static void Forget() => history.Clear();
+
+    // Conversación con memoria de los últimos mensajes
+    public static async Task<string> Chat(string instructions, string request)
+    {
+        var past = string.Join("\n", history.Select(h => $"{h.Role}: {h.Text}"));
+        var answer = await Send(instructions + (past.Length > 0 ? "\nConversación anterior:\n" + past : ""), request);
+        history.Add(("Alumno", request));
+        history.Add(("Tú", answer));
+        while (history.Count > 8) history.RemoveAt(0);
+        return answer;
+    }
 
     public static async Task<string> Send(string instructions, string request)
     {

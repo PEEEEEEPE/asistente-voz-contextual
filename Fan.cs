@@ -15,7 +15,7 @@ class Fan : Window
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
 
-    const double R = 230, Inner = 62, Outer = 220;
+    const double R = 160, Inner = 52, Outer = 150;
     readonly Canvas canvas = new();
     readonly (string Icon, string Text, Action Run)[] items;
     static readonly Brush Cyan = new SolidColorBrush(Color.FromRgb(79, 227, 255));
@@ -64,16 +64,16 @@ class Fan : Window
         figure.Segments.Add(new ArcSegment(Polar(Inner, from), new Size(Inner, Inner), 0, false, SweepDirection.Counterclockwise, true));
 
         var fill = new SolidColorBrush(Color.FromArgb(235, 16, 34, 48));
-        var shape = new System.Windows.Shapes.Path { Data = new PathGeometry(new[] { figure }), Fill = fill, Stroke = Cyan, StrokeThickness = 2 };
+        var shape = new System.Windows.Shapes.Path { Data = new PathGeometry(new[] { figure }), Fill = fill, Stroke = Cyan, StrokeThickness = 1.5 };
 
-        var label = new StackPanel { Width = 60, IsHitTestVisible = false };
-        label.Children.Add(new TextBlock { Text = items[i].Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 24,
+        var label = new StackPanel { Width = 48, IsHitTestVisible = false };
+        label.Children.Add(new TextBlock { Text = items[i].Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 18,
             Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center });
-        label.Children.Add(new TextBlock { Text = items[i].Text, FontSize = 11, Foreground = Brushes.White,
-            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
-        var middle = Polar(165, from + sweep / 2);
-        Canvas.SetLeft(label, middle.X - 30);
-        Canvas.SetTop(label, middle.Y - 22);
+        label.Children.Add(new TextBlock { Text = items[i].Text, FontSize = 9, Foreground = Brushes.White,
+            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) });
+        var middle = Polar(108, from + sweep / 2);
+        Canvas.SetLeft(label, middle.X - 24);
+        Canvas.SetTop(label, middle.Y - 16);
 
         var turn = new RotateTransform(-i * 90.0 / items.Length, R, R);
         var grow = new ScaleTransform(0.3, 0.3, R, R);

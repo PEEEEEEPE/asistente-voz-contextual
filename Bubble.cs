@@ -43,9 +43,18 @@ class Bubble : Window
     };
     readonly TranslateTransform look = new();
 
+    Color color = Color.FromRgb(0, 240, 255);
+
+    public void Tint(string name)
+    {
+        color = name switch { "morado" => Colors.MediumOrchid, "verde" => Colors.LimeGreen, "rojo" => Colors.Tomato,
+            "rosa" => Colors.HotPink, "amarillo" => Colors.Gold, _ => Color.FromRgb(0, 240, 255) };
+        Paint();
+    }
+
     void Paint()
     {
-        face.Fill = Muted ? Brushes.DimGray : new SolidColorBrush(Color.FromRgb(0, 240, 255));
+        face.Fill = Muted ? Brushes.DimGray : new SolidColorBrush(color);
         face.Stroke = Muted ? Brushes.Gray : new SolidColorBrush(Color.FromRgb(0, 176, 188));
     }
 

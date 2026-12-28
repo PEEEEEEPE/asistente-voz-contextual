@@ -98,7 +98,7 @@ public partial class MainWindow : Window
             ("\uE720", "VOZ", () => Open(GetForegroundWindow())),
             ("\uE8BD", "CHAT", () => { Open(GetForegroundWindow(), false); }),
             ("\uE713", "RUTINAS", EditRoutines),
-            ("\uE945", "PAUSA", () => bubble.ToggleMute()));
+            ("\uE7BE", "ESTUDIO", ToggleStudyPanel));
         bubble.Moved = () => fan.Hide();
         // Arranca escondido: solo se ve la burbuja
         Loaded += (_, _) => { bubble.Show(); Hide(); };
@@ -231,6 +231,7 @@ public partial class MainWindow : Window
                 Print(result);
                 Voice.Speak(result);
             }
+            else if (await StudyTools(said)) { }
             else if (said is "mira siempre" or "deja de ver")
             {
                 if (said == "mira siempre") System.IO.File.WriteAllText(SeeFile, "");
