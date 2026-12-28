@@ -7,5 +7,5 @@
 <div id="c"><i></i><i></i></div><button onclick="back()">Volver a la PC</button>
 <script>
 async function back(){const k=location.hash.slice(1);if(!k)return alert("Abre esta página desde el aviso.");
-try{await fetch("https://ntfy.sh/"+k+"-pc",{method:"POST",body:"volver"});document.getElementById("c").className="out"}catch(e){alert("Sin conexión")}}
+try{await fetch("https://ntfy.sh/"+k+"-pc",{method:"POST",body:"volver"});document.getElementById("c").className="out"}catch(e){location.href="https://ntfy.sh/"+k+"-pc/publish?message=volver"}
 </script>
