@@ -212,7 +212,7 @@ public partial class MainWindow : Window
             {
                 var plan = pending;
                 pending = null;
-                if (text.ToLower().TrimEnd('.', '!') is "si" or "sí") await Run(plan);
+                if (text.ToLower().TrimEnd('.', '!') is "si" or "sí") await Execute(plan);
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(Actions.Help);
@@ -293,6 +293,17 @@ public partial class MainWindow : Window
         bubble.Face("feliz");
     }
 
+    static bool IsSafe(string command) =>
+        System.Text.RegularExpressions.Regex.IsMatch(command,
+            "^(abrir [^\\\\/:]+$|ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca|ponte )",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    async Task Execute(List<string> plan)
+    {
+        foreach (var command in plan)
+            if (!await StudyTools(command.ToLower())) await Run(new() { command });
+    }
+
     static bool IsCommand(string command) =>
         System.Text.RegularExpressions.Regex.IsMatch(command,
             "^(revisar |abrir |ir a |escribir |copiar|pegar|seleccionar todo|clic |pulsar |esperar |buscar |mensajes de |subir volumen|bajar volumen|silenciar|captura|minimizar|cerrar|leer|callar)",
@@ -357,6 +368,8 @@ public partial class MainWindow : Window
             Voice.Speak(answer);
             return;
         }
+        // Lo que no cambia ni envía nada se hace de una vez; lo demás se confirma
+        if (plan.All(IsSafe)) { await Execute(plan); return; }
         Print("La IA propone:\n  " + string.Join("\n  ", plan) + "\n¿Ejecutar? (si / no)");
         pending = plan;
     }
