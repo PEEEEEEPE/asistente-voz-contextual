@@ -13,6 +13,8 @@ public partial class MainWindow : Window
     IntPtr target;               // ventana donde estabas al pulsar el atajo
     List<string>? pending;       // plan de la IA esperando confirmación
     bool busy;
+    readonly System.Windows.Threading.DispatcherTimer record = new() { Interval = TimeSpan.FromSeconds(7) };
+    static string SeeFile => System.IO.Path.Combine(AppContext.BaseDirectory, "ver.on");
     Bubble bubble = null!;
     Fan fan = null!;
     // Si no dices nada, el micrófono se cierra solo
@@ -36,7 +38,25 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, UIntPtr e);
 
+    // Con clave de IA graba tu voz; sin clave usa el dictado de Windows
     async Task Listen()
+    {
+        if (Environment.GetEnvironmentVariable("AI_KEY") == null) { await Dictate(); return; }
+        if (Mic.Recording) { await FinishRecording(); return; }
+        try { Mic.Start(); } catch (Exception ex) { ShowPanel(); Print(ex.Message); return; }
+        bubble.Face("escucha");
+        record.Stop(); record.Start();
+    }
+
+    async Task FinishRecording()
+    {
+        record.Stop();
+        if (!Mic.Recording) return;
+        try { listening = false; Input.Text = await Mic.Stop(); await Submit(); }
+        catch (Exception ex) { ShowPanel(); Print(ex.Message); }
+    }
+
+    async Task Dictate()
     {
         listening = false;
         // Esperar a que sueltes Ctrl y Alt antes de enviar Windows + H
@@ -56,6 +76,7 @@ public partial class MainWindow : Window
         // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
+        record.Tick += async (_, _) => await FinishRecording();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
         IsVisibleChanged += (_, _) => Trim();
@@ -151,7 +172,7 @@ public partial class MainWindow : Window
 
     async void InputKey(object s, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await Submit();
+        if (e.Key == Key.Enter) { if (Mic.Recording) await FinishRecording(); else await Submit(); }
     }
 
     async Task Submit()
@@ -210,7 +231,21 @@ public partial class MainWindow : Window
                 Print(result);
                 Voice.Speak(result);
             }
-            else if (Screen.Asks.IsMatch(text))
+            else if (said is "mira siempre" or "deja de ver")
+            {
+                if (said == "mira siempre") System.IO.File.WriteAllText(SeeFile, "");
+                else System.IO.File.Delete(SeeFile);
+                Say(said == "mira siempre" ? "Miraré tu pantalla en cada pregunta" : "Ya no miro tu pantalla");
+            }
+            else if (said is "pásate a mi teléfono" or "pásate al móvil" or "pásate al teléfono" or "pasate al movil" or "pasate a mi telefono")
+            {
+                await Phone.Send();
+                Hide(); fan.Hide(); bubble.Hide();
+                _ = ComeBack();
+            }
+            else if (said is "código del teléfono" or "codigo del telefono") { Print("Suscríbete en ntfy a: " + Phone.Code()); ShowPanel(); pending = null; said = "ayuda"; }
+            else if (Screen.Asks.IsMatch(text) || (System.IO.File.Exists(SeeFile) &&
+                (IsQuestion(text) || !IsCommand(Words.Understand(text).FirstOrDefault() ?? ""))))
             {
                 await Run(new()); // se quita de en medio antes de la foto
                 var answer = await Screen.Ask(text);
@@ -248,6 +283,13 @@ public partial class MainWindow : Window
             if (pending != null || failed || said == "ayuda") ShowPanel();
             else if (VoiceOnly) Hide();
         }
+    }
+
+    async Task ComeBack()
+    {
+        try { await Phone.WaitReturn(); } catch { }
+        bubble.Show();
+        bubble.Face("feliz");
     }
 
     static bool IsCommand(string command) =>
