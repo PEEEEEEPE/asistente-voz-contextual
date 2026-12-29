@@ -71,7 +71,7 @@ static class Words
         ("(?:quiero |voy a )?(?:ver|mirar) videos?", "abrir youtube"),
         ("(?:quiero )?jugar", "abrir steam"),
         ("(?:necesito |quiero )?(?:hacer )?(?:una )?(?:cuenta|calcular)", "abrir calculadora"),
-        ("(?:cierra|cerrar|quita) (?:esta|esa|la) pesta\w*", "cerrar pestaña"),
+        (@"(?:cierra|cerrar|quita) (?:esta|esa|la) pesta\w*", "cerrar pestaña"),
         ("(?:cierra|quita) (?:esto|eso)", "cerrar"),
         ("(?:esconde|quita) (?:esto|eso) de en medio", "minimizar")
     };
