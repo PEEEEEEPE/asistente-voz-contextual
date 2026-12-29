@@ -45,7 +45,19 @@ public partial class MainWindow
     {
         var t = said.Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u');
 
-        if (t == "modo estudio")
+        var now = DateTime.Now;
+        var spanish = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+        var q = t.Trim('¿', '?', ' ');
+        if (q is "que hora es" or "dime la hora") Voice.Speak("Son las " + now.ToString("h:mm tt", spanish));
+        else if (q is "que dia es" or "que dia es hoy" or "que fecha es" or "que fecha es hoy")
+            Voice.Speak("Hoy es " + now.ToString("dddd d 'de' MMMM", spanish));
+        else if (q is "que ventana es" or "que ventana es esta" or "donde estoy" or "que tengo abierto")
+        {
+            var name = new System.Text.StringBuilder(150);
+            GetWindowText(target, name, 150);
+            Voice.Speak(name.Length > 0 ? "Estás en " + name : "No sé en qué ventana estabas");
+        }
+        else if (t == "modo estudio")
         {
             resting = false;
             pomodoro.Stop();

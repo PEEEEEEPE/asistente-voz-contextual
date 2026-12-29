@@ -112,7 +112,51 @@ class Bubble : Window
         var tilt = new RotateTransform();
         circle.RenderTransformOrigin = new Point(0.5, 0.5);
         circle.RenderTransform = new TransformGroup { Children = { size, tilt } };
-        Content = circle;
+        var stars = new Canvas { IsHitTestVisible = false };
+        var root = new Grid();
+        root.Children.Add(circle);
+        root.Children.Add(stars);
+        Content = root;
+
+        // Sacudirlo = muchos cambios de dirección en poco tiempo
+        int turns = 0, lastDirection = 0;
+        DateTime firstTurn = DateTime.Now, dizzyUntil = DateTime.MinValue;
+        void Shake(double dx)
+        {
+            if (Math.Abs(dx) < 3 || DateTime.Now < dizzyUntil) return;
+            int direction = Math.Sign(dx);
+            if (direction == lastDirection) return;
+            lastDirection = direction;
+            if ((DateTime.Now - firstTurn).TotalSeconds > 1.5) { turns = 0; firstTurn = DateTime.Now; }
+            if (++turns >= 6) { turns = 0; dizzyUntil = DateTime.Now.AddSeconds(3); Dizzy(); }
+        }
+        void Dizzy()
+        {
+            Face("mareado");
+            if (!Muted) Voice.Speak("Ay, me mareo");
+            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 720, TimeSpan.FromSeconds(1.6))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            stars.Children.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                var star = new TextBlock { Text = "★", Foreground = Brushes.Gold, FontSize = 14 };
+                stars.Children.Add(star);
+                // cada estrella da vueltas sobre la cabeza
+                var x = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(1), RepeatBehavior = new RepeatBehavior(TimeSpan.FromSeconds(3)) };
+                var y = new DoubleAnimationUsingKeyFrames { Duration = x.Duration, RepeatBehavior = x.RepeatBehavior };
+                for (int k = 0; k <= 8; k++)
+                {
+                    double a = (k / 8.0 + i / 3.0) * Math.PI * 2;
+                    x.KeyFrames.Add(new LinearDoubleKeyFrame(37 + Math.Cos(a) * 32, KeyTime.FromPercent(k / 8.0)));
+                    y.KeyFrames.Add(new LinearDoubleKeyFrame(6 + Math.Sin(a) * 9, KeyTime.FromPercent(k / 8.0)));
+                }
+                x.FillBehavior = y.FillBehavior = FillBehavior.Stop;
+                star.Opacity = 0;
+                star.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 1, TimeSpan.FromSeconds(3)) { FillBehavior = FillBehavior.Stop });
+                star.BeginAnimation(Canvas.LeftProperty, x);
+                star.BeginAnimation(Canvas.TopProperty, y);
+            }
+        }
 
         // Va de un valor al normal; "elastic" hace que rebote
         void Animate(Animatable target, DependencyProperty property, double from, double to, bool elastic)
@@ -168,7 +212,8 @@ class Bubble : Window
             Moved();
             Left += delta.X;
             double lean = Math.Clamp(-delta.X * 3, -20, 20);
-            Animate(tilt, RotateTransform.AngleProperty, lean, 0, true);
+            Shake(delta.X);
+            if (DateTime.Now >= dizzyUntil) Animate(tilt, RotateTransform.AngleProperty, lean, 0, true);
             Top += delta.Y;
         };
         MouseLeftButtonUp += (_, _) => { if (!IsMouseCaptured) return; ReleaseMouseCapture(); if (!moved) open(); else { Face("mareado"); Scale(1.2, 0.75, 1, true); } }; // rebote al soltar

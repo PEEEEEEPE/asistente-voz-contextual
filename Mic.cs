@@ -33,15 +33,20 @@ static class Mic
         Mci("stop rec");
         Mci($"save rec \"{File_}\"");
         Mci("close rec");
+        var audio = await File.ReadAllBytesAsync(File_);
+        File.Delete(File_);
+        // Si no se oye nada, no se gasta cupo
+        int peak = 0;
+        for (int i = 44; i + 1 < audio.Length; i += 2) peak = Math.Max(peak, Math.Abs((int)BitConverter.ToInt16(audio, i)));
+        if (peak < 800) throw new InvalidOperationException("No te escuché. Habla más cerca del micrófono.");
         using var http = new HttpClient();
         http.DefaultRequestHeaders.Authorization = new("Bearer", Environment.GetEnvironmentVariable("AI_KEY"));
         using var form = new MultipartFormDataContent
         {
-            { new ByteArrayContent(await File.ReadAllBytesAsync(File_)), "file", "voz.wav" },
+            { new ByteArrayContent(audio), "file", "voz.wav" },
             { new StringContent("whisper-large-v3-turbo"), "model" },
             { new StringContent("es"), "language" }
         };
-        File.Delete(File_);
         using var response = await http.PostAsync("https://api.groq.com/openai/v1/audio/transcriptions", form);
         if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"No pude entender el audio (error {(int)response.StatusCode}).");
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());

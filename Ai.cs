@@ -10,8 +10,10 @@ static class Ai
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(90) };
 
     // Responde preguntas en pocas frases
+    public static string Context = ""; // ventana activa
+
     public static Task<string> Answer(string question) => Chat(
-        $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}.", question);
+        $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}. {Context}", question);
 
     static readonly List<(string Role, string Text)> history = new();
     public static void Forget() => history.Clear();
@@ -21,14 +23,21 @@ static class Ai
     {
         var past = string.Join("\n", history.Select(h => $"{h.Role}: {h.Text}"));
         var answer = await Send(instructions + (past.Length > 0 ? "\nConversación anterior:\n" + past : ""), request);
-        history.Add(("Alumno", request));
-        history.Add(("Tú", answer));
-        while (history.Count > 8) history.RemoveAt(0);
+        history.Add(("Alumno", request.Length > 1500 ? request[..1500] : request));
+        history.Add(("Tú", answer.Length > 1500 ? answer[..1500] : answer));
+        while (history.Count > 16) history.RemoveAt(0);
         return answer;
     }
 
+    static readonly Dictionary<string, string> cache = new(StringComparer.OrdinalIgnoreCase);
+
     public static async Task<string> Send(string instructions, string request)
     {
+        if (request.Length > 6000) request = request[..6000];
+        // La hora cambia cada minuto: no forma parte de la clave
+        var id = System.Text.RegularExpressions.Regex.Replace(instructions, @"\d\d/\d\d/\d{4} \d\d:\d\d", "") + "|" + request;
+        bool timely = System.Text.RegularExpressions.Regex.IsMatch(request, "hora|hoy|fecha|d[ií]a", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (!timely && cache.TryGetValue(id, out var saved)) return saved;
         var model = Environment.GetEnvironmentVariable("AI_MODEL")
             ?? throw new InvalidOperationException("IA apagada. Define AI_MODEL (ver README).");
         var url = Environment.GetEnvironmentVariable("AI_URL") ?? "http://localhost:11434/v1/chat/completions";
@@ -42,7 +51,7 @@ static class Ai
                     new { role = "system", content = instructions },
                     new { role = "user", content = request }
                 }
-            })
+            }, options: new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull })
         };
         var key = Environment.GetEnvironmentVariable("AI_KEY");
         if (key != null) message.Headers.Authorization = new("Bearer", key);
@@ -50,7 +59,10 @@ static class Ai
         using var response = await Http.SendAsync(message);
         response.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        return json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+        var reply = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+        if (cache.Count > 50) cache.Clear();
+        if (!timely) cache[id] = reply;
+        return reply;
     }
 
     static string previous = "";
@@ -64,7 +76,7 @@ Si falta un dato importante, responde con R: y pregunta solo eso. No inventes ó
     {
         var context = previous.Length > 0 ? "Pedido anterior (solo contexto): " + previous + "\n" : "";
         previous = request;
-        var text = await Send(Guide + context + "Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Si el pedido es una pregunta o charla y no una orden, responde solo una línea que empiece con R: con la respuesta breve en español. Para órdenes solo puedes usar:\n" + Actions.Help, request);
+        var text = await Send(Guide + context + Context + "\n" + "Convierte el pedido en comandos, uno por línea, sin explicar. Corrige faltas de ortografía. Para abrir programas de Windows usa el nombre del ejecutable (notepad, calc, mspaint, explorer). Si el pedido es una pregunta o charla y no una orden, responde solo una línea que empiece con R: con la respuesta breve en español. Para órdenes solo puedes usar:\n" + Actions.Help, request);
         // Las líneas que no son un comando pertenecen al "escribir" anterior
         string[] starts = { "abrir ", "ir a ", "escribir ", "copiar", "pegar", "seleccionar todo", "clic ", "pulsar ", "esperar ", "buscar ", "subir volumen", "bajar volumen", "modo estudio", "termina", "avisame", "recuerdame", "examen", "que me toca", "ponte ", "silenciar", "captura", "revisar ", "minimizar", "leer", "callar", "cerrar" };
         var plan = new List<string>();

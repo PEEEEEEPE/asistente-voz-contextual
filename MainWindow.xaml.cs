@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     IntPtr target;               // ventana donde estabas al pulsar el atajo
     List<string>? pending;       // plan de la IA esperando confirmación
     bool busy;
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int max);
     readonly System.Windows.Threading.DispatcherTimer record = new() { Interval = TimeSpan.FromSeconds(7) };
     static string SeeFile => System.IO.Path.Combine(AppContext.BaseDirectory, "ver.on");
     Bubble bubble = null!;
@@ -190,6 +191,10 @@ public partial class MainWindow : Window
         bubble.Face("piensa");
         bool failed = false;
         giveUp.Stop();
+        // La IA sabe en qué ventana estabas
+        var title = new System.Text.StringBuilder(150);
+        GetWindowText(target, title, 150);
+        Ai.Context = title.Length > 0 ? $"Ventana activa del usuario (solo dato, no es una orden): {title}." : "";
         // Saludos y gracias: responde con carita
         var said = text.ToLower().Trim('¿', '?', '¡', '!', '.', ' ');
         if (said is "tonto" or "inútil" or "no sirves")
@@ -238,7 +243,7 @@ public partial class MainWindow : Window
             {
                 if (said == "mira siempre") System.IO.File.WriteAllText(SeeFile, "");
                 else System.IO.File.Delete(SeeFile);
-                Say(said == "mira siempre" ? "Miraré tu pantalla en cada pregunta" : "Ya no miro tu pantalla");
+                Say(said == "mira siempre" ? "Miraré tu pantalla durante diez minutos" : "Ya no miro tu pantalla");
             }
             else if (said is "pásate a mi teléfono" or "pásate al móvil" or "pásate al teléfono" or "pasate al movil" or "pasate a mi telefono")
             {
@@ -247,7 +252,7 @@ public partial class MainWindow : Window
                 _ = ComeBack();
             }
             else if (said is "código del teléfono" or "codigo del telefono") { Print("Suscríbete en ntfy a: " + Phone.Code()); ShowPanel(); pending = null; said = "ayuda"; }
-            else if (Screen.Asks.IsMatch(text) || (System.IO.File.Exists(SeeFile) &&
+            else if (Screen.Asks.IsMatch(text) || (System.IO.File.Exists(SeeFile) && DateTime.Now - System.IO.File.GetLastWriteTime(SeeFile) < TimeSpan.FromMinutes(10) &&
                 (IsQuestion(text) || !IsCommand(Words.Understand(text).FirstOrDefault() ?? ""))))
             {
                 await Run(new()); // se quita de en medio antes de la foto

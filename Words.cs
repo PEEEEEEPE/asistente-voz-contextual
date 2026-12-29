@@ -61,6 +61,20 @@ static class Words
 
     const string MessagePattern = @"^[\s¿]*(?:(?:oye|porfa)[\s,]+)?(?:dime si |revisa si |mira si )?(?:me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo) |(?:tengo|hay) (?:un )?(?:mensajes?|correos?|algo) de |(?=.+ me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo)[\s?.!]*$))(.+?)(?: me (?:escribio|mando(?: un)?(?: mensaje| correo)?|envio(?: un)?(?: mensaje| correo)?|hablo))?[\s?.!]*$";
 
+    // Para que entienda más sin gastar, agrega frases aquí
+    static readonly (string Says, string Command)[] Simple =
+    {
+        ("quiero (?:oir|escuchar) musica|pon(?:me)? musica", "abrir spotify"),
+        ("(?:esta )?muy (?:fuerte|alto)|bajale un poco", "bajar volumen"),
+        ("no (?:se )?(?:oye|escucha)(?: nada)?|esta muy bajo", "subir volumen"),
+        ("(?:quiero |voy a )?(?:hacer|escribir) una carta", "abrir word"),
+        ("(?:quiero |voy a )?(?:ver|mirar) videos?", "abrir youtube"),
+        ("(?:quiero )?jugar", "abrir steam"),
+        ("(?:necesito |quiero )?(?:hacer )?(?:una )?(?:cuenta|calcular)", "abrir calculadora"),
+        ("(?:cierra|quita) (?:esto|eso)", "cerrar"),
+        ("(?:esconde|quita) (?:esto|eso) de en medio", "minimizar")
+    };
+
     static string Plain(string s) => new(s.ToLowerInvariant().Select(c => c switch
     {
         'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', _ => c
@@ -83,6 +97,9 @@ static class Words
                 // Si después pides otra cosa ("... y minimiza"), sigue con ella
                 rest = send.Groups[2].Success ? rest.Substring(send.Groups[2].Index, send.Groups[2].Length) : "";
             }
+            // Frases comunes que no necesitan IA
+            var simple = Simple.FirstOrDefault(p => Regex.IsMatch(Plain(rest), "^(?:" + p.Says + @")[\s.!]*$"));
+            if (simple.Command != null) { result.Add(simple.Command); continue; }
             var ask = Regex.Match(Plain(rest), MessagePattern);
             if (ask.Success && !Regex.IsMatch(Plain(rest), "^(escrib|pon|copia|busca|anota)"))
             {
