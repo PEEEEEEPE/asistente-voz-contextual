@@ -111,9 +111,14 @@ static class Actions
             await Pages.Check(lower.Contains("correo") || lower.Contains("gmail") ? "gmail" : "whatsapp");
         else if (lower == "captura") Press(0x5B, 0x2C); // Windows + Impr Pant
         else if (lower == "minimizar") ShowWindow(GetForegroundWindow(), 6);
+        else if (lower == "cerrar pestaña") await Ctrl('W');
         else if (lower == "cerrar" || lower.StartsWith("cerrar "))
         {
-            if (lower != "cerrar") { Focus(Arg(7)); await Task.Delay(400); }
+            if (lower != "cerrar")
+            {
+                if (Tabs.Select(Arg(7))) { await Task.Delay(500); await Ctrl('W'); return; }
+                Focus(Arg(7)); await Task.Delay(400);
+            }
             var h = GetForegroundWindow();
             if (h != GetShellWindow()) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); // cerrar como con la X
         }
@@ -147,9 +152,10 @@ static class Actions
 
     static async Task Open(string name)
     {
+        if (!Aliases.ContainsKey(name) && FindApp(name) == null && Tabs.Select(name)) return;
         var file = Aliases.GetValueOrDefault(name) ?? FindApp(name) ?? FindShortcut(name) ?? Sites.GetValueOrDefault(name) ?? name;
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception) { await Search(name); }
+        catch (System.ComponentModel.Win32Exception) { Web(name); await Task.Delay(1000); }
     }
 
     // Si no lo encuentra, deja el nombre escrito en el buscador de Windows

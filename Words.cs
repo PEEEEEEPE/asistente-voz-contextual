@@ -71,6 +71,7 @@ static class Words
         ("(?:quiero |voy a )?(?:ver|mirar) videos?", "abrir youtube"),
         ("(?:quiero )?jugar", "abrir steam"),
         ("(?:necesito |quiero )?(?:hacer )?(?:una )?(?:cuenta|calcular)", "abrir calculadora"),
+        ("(?:cierra|cerrar|quita) (?:esta|esa|la) pesta\w*", "cerrar pestaña"),
         ("(?:cierra|quita) (?:esto|eso)", "cerrar"),
         ("(?:esconde|quita) (?:esto|eso) de en medio", "minimizar")
     };
@@ -144,7 +145,7 @@ static class Words
                 arg = Regex.Replace(arg, @"^(esto|eso|este texto|ese texto|el texto( seleccionado)?|lo seleccionado|lo marcado)(?=\s+y\s|[\s.!]*$)[\s.!]*", "", RegexOptions.IgnoreCase);
             if (command is "subir volumen" or "bajar volumen" or "silenciar" or "captura" or "minimizar" or "leer" or "callar") return command;
             if (command == "cerrar ")
-                arg = Regex.Replace(arg, @"^(?:(?:esto|esta|la|el)\s*)*(?:ventana\b)?\s*", "", RegexOptions.IgnoreCase);
+                arg = Regex.Replace(arg, @"^(?:(?:esto|esta|la|el)\s+)*(?:(?:ventana|pesta[ñn]a)\b\s*)?(?:(?:de|del)\s+)?", "", RegexOptions.IgnoreCase);
             // "busca esto" se refiere a lo seleccionado
             if (command == "buscar ")
                 arg = Regex.Replace(arg, @"^(esto|eso|este texto|ese texto|lo seleccionado)(?=\s+en youtube|[\s.!?]*$)", "seleccion", RegexOptions.IgnoreCase);
@@ -160,6 +161,7 @@ static class Words
             if (command is "abrir ")
             {
                 arg = Regex.Replace(arg, @"^(?:(?:el|la|los|las|un|una|programa|aplicacion|app)\s+)+", "", RegexOptions.IgnoreCase);
+                arg = Regex.Replace(arg, @"^(?:pesta[ñn]a|ventana)\s+(?:(?:de|del)\s+)?|\s+en (?:opera|el navegador)$", "", RegexOptions.IgnoreCase);
                 arg = Program(arg);
             }
             return (command + arg).Trim();
