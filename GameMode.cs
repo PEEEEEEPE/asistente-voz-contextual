@@ -35,15 +35,21 @@ public partial class MainWindow
                 try
                 {
                     await Ghost.Play(bubble.Left + 44, bubble.Top + 44,
-                        System.Windows.SystemParameters.PrimaryScreenWidth / 2, 34, pill.Enter);
+                        System.Windows.SystemParameters.PrimaryScreenWidth / 2, 18, pill.Enter);
                 }
                 finally { changing = false; }
             }
             else
             {
+                // De regreso: el fantasmita baja y vuelve a ser el cuadrito
+                changing = true;
                 pill!.Leave();
-                bubble.Show();
-                bubble.Face("feliz");
+                try
+                {
+                    await Ghost.Play(System.Windows.SystemParameters.PrimaryScreenWidth / 2, 18,
+                        bubble.Left + 44, bubble.Top + 44, () => { bubble.Show(); bubble.Face("feliz"); });
+                }
+                finally { changing = false; }
             }
         };
         watch.Start();

@@ -20,13 +20,16 @@ class GamePill : Window
     readonly List<ScaleTransform> bars = new();
     readonly DispatcherTimer wave = new() { Interval = TimeSpan.FromMilliseconds(100) };
 
+    bool open;
+
     public GamePill(Action talk)
     {
-        Width = 230; Height = 60;
+        Width = 110; Height = 34;
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
         Topmost = true; ShowInTaskbar = false; ShowActivated = false;
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0), LayoutTransform = new ScaleTransform(0.6, 0.6) };
         // Nuestra carita en miniatura, que parpadea
         var eyes = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var blink = new ScaleTransform(1, 1);
@@ -48,8 +51,8 @@ class GamePill : Window
                 Margin = new Thickness(1.5, 0, 1.5, 0), RenderTransform = scale, RenderTransformOrigin = new Point(0.5, 0.5),
                 VerticalAlignment = VerticalAlignment.Center });
         }
-        pill = new Border { Width = 210, Height = 46, CornerRadius = new CornerRadius(23), Child = row, Opacity = 0.92,
-            Background = new SolidColorBrush(Color.FromRgb(10, 12, 16)), BorderThickness = new Thickness(1.5),
+        pill = new Border { Width = 30, Height = 26, CornerRadius = new CornerRadius(13), Child = row, Opacity = 0.65, ClipToBounds = true,
+            Background = new SolidColorBrush(Color.FromRgb(10, 12, 16)), BorderThickness = new Thickness(1),
             BorderBrush = Brushes.DeepSkyBlue, RenderTransformOrigin = new Point(0.5, 0.5) };
         Content = pill;
         pill.MouseLeftButtonUp += (_, _) => talk();
@@ -58,6 +61,14 @@ class GamePill : Window
         wave.Tick += (_, _) =>
         {
             bool active = Mic.Recording || Voice.Speaking;
+            if (active != open)
+            {
+                // Se abre solo mientras escucha o habla
+                open = active;
+                pill.BeginAnimation(WidthProperty, new DoubleAnimation(active ? 92 : 30, TimeSpan.FromMilliseconds(300))
+                    { EasingFunction = new BackEase { Amplitude = 0.4 } });
+                pill.Opacity = active ? 0.95 : 0.65;
+            }
             foreach (var bar in bars) bar.ScaleY = active ? 0.3 + Random.Shared.NextDouble() : 0.35;
         };
     }
@@ -66,7 +77,7 @@ class GamePill : Window
     public void Enter()
     {
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-        Top = 4;
+        Top = 2;
         var slide = new TranslateTransform(0, -70);
         var stretch = new ScaleTransform(0.2, 1);
         pill.RenderTransform = new TransformGroup { Children = { stretch, slide } };

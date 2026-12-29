@@ -48,10 +48,14 @@ class Ghost : Window
         var sway = new RotateTransform();
         var size = new ScaleTransform(1, 1);
         ghost.RenderTransform = new TransformGroup { Children = { size, flip, sway } };
-        double lean = left ? 30 : -30; // inclinado hacia arriba, como volando
+        double lean = (left ? 30 : -30) * (toY > fromY ? -1 : 1); // hacia donde vuela
         sway.Angle = lean;
         canvas.Children.Add(ghost);
         window.Show();
+        var pop = new BackEase { Amplitude = 0.8 };
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, Ms(280)) { EasingFunction = pop });
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0, 1, Ms(280)) { EasingFunction = pop });
+        await Task.Delay(280);
 
         // Toma impulso: se aplasta y se estira
         size.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.6, Ms(180)) { AutoReverse = true });
@@ -59,9 +63,8 @@ class Ghost : Window
         await Task.Delay(360);
 
         // 1. Vuela hasta arriba meciéndose
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        window.BeginAnimation(LeftProperty, new DoubleAnimation(toX - 90, Ms(900)) { EasingFunction = ease });
-        window.BeginAnimation(TopProperty, new DoubleAnimation(toY - 90, Ms(900)) { EasingFunction = ease });
+        window.BeginAnimation(LeftProperty, new DoubleAnimation(toX - 90, Ms(900)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseIn } });
+        window.BeginAnimation(TopProperty, new DoubleAnimation(toY - 90, Ms(900)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         sway.BeginAnimation(RotateTransform.AngleProperty,
             new DoubleAnimation(lean - 10, lean + 10, Ms(225)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
         // Deja una estela de luces
