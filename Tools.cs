@@ -104,7 +104,17 @@ public partial class MainWindow
         }
         else if (Regex.IsMatch(q, @"^(lee|leeme|revisa|revisame|dime)\b.*\b(correos?|gmail|mensajes|whatsapp)|^quien me (escribio|mando)"))
         {
-            bool mail = q.Contains("correo") || q.Contains("gmail");
+            bool mail = q.Contains("correo") || q.Contains("gmail") || q.StartsWith("quien me");
+            // Con tu script de Google: sin abrir nada y sin pasar por la IA
+            var link = Path.Combine(AppContext.BaseDirectory, "correo.txt");
+            if (mail && File.Exists(link))
+            {
+                using var http = new System.Net.Http.HttpClient();
+                var list = await http.GetStringAsync(File.ReadAllText(link).Trim());
+                if (list.TrimStart().StartsWith("<")) throw new InvalidOperationException("El enlace del correo no funciona. Revisa la implementación.");
+                Tell(list);
+                return true;
+            }
             var back = GetForegroundWindow();
             await Run(new()); // vuelve a tu ventana y se quita de en medio
             back = GetForegroundWindow();
@@ -118,6 +128,14 @@ public partial class MainWindow
             var plan = File.Exists(file)
                 ? File.ReadLines(file).FirstOrDefault(l => l.StartsWith(today, StringComparison.OrdinalIgnoreCase)) : null;
             Tell($"Buen día. Hoy es {today}. {plan ?? "No tienes horario anotado"}. {Jarvis.Files()}");
+        }
+        else if (q == "conectar correo")
+        {
+            var url = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
+            if (!url.StartsWith("https://script.google.com/") || !url.EndsWith("/exec"))
+                throw new InvalidOperationException("Primero copia la URL de tu script, la que termina en /exec.");
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "correo.txt"), url);
+            Tell("Correo conectado. Di: léeme mis correos.");
         }
         else if (t.StartsWith("traduce"))
         {
