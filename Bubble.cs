@@ -9,7 +9,7 @@ using System.Windows.Media.Animation;
 namespace AsistentePC;
 
 // Burbuja flotante: arrastrar = mover, clic = hablar, clic derecho = silenciar
-class Bubble : Window
+partial class Bubble : Window
 {
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
@@ -65,7 +65,9 @@ class Bubble : Window
         look.BeginAnimation(TranslateTransform.XProperty, move);
     }
 
-    void Draw(string mood) { current = mood; face.Data = Geometry.Parse(Faces[mood]); }
+    Border? plate;
+    System.Windows.Media.Media3D.AxisAngleRotation3D turn = null!;
+    void Draw(string mood) { current = mood; face.Data = Geometry.Parse(Faces[mood]); plate?.UpdateLayout(); }
     // Vuelve a la cara normal después de un rato
     readonly System.Windows.Threading.DispatcherTimer rest = new() { Interval = TimeSpan.FromSeconds(3) };
     // Parpadeo cada pocos segundos
@@ -98,12 +100,10 @@ class Bubble : Window
         Cursor = Cursors.Hand;
         ToolTip = "Clic: hablar. Arrastrar: mover. Clic derecho: silenciar.";
 
-        var circle = new Border
-        {
-            Width = 66, Height = 66, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(2.5),
-            BorderBrush = Brushes.DeepSkyBlue, Child = face,
-            Background = Brushes.Black
-        };
+        plate = new Border { Width = 66, Height = 66, CornerRadius = new CornerRadius(18), Background = Brushes.Black, Child = face };
+        plate.Measure(new Size(66, 66));
+        plate.Arrange(new Rect(0, 0, 66, 66));
+        var circle = new Border { Width = 88, Height = 88, Background = Brushes.Transparent, Child = Body3D.Create(plate, out turn) };
         Paint();
         face.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Aqua, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.7 };
         face.RenderTransform = look;
@@ -117,6 +117,7 @@ class Bubble : Window
         root.Children.Add(circle);
         root.Children.Add(stars);
         Content = root;
+        StartLife();
 
         // Sacudirlo = muchos cambios de dirección en poco tiempo
         int turns = 0, lastDirection = 0;
@@ -221,7 +222,6 @@ class Bubble : Window
             Muted = !Muted;
             Face("normal");
             Paint();
-            circle.BorderBrush = Muted ? Brushes.Gray : Brushes.DeepSkyBlue;
             muteChanged();
         };
         MouseRightButtonUp += (_, _) => ToggleMute();

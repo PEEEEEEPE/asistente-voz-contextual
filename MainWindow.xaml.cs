@@ -77,6 +77,7 @@ public partial class MainWindow : Window
         // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
+        Protect();
         record.Tick += async (_, _) => await FinishRecording();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
@@ -101,6 +102,8 @@ public partial class MainWindow : Window
             ("\uE713", "RUTINAS", EditRoutines),
             ("\uE7BE", "ESTUDIO", ToggleStudyPanel));
         bubble.Moved = () => fan.Hide();
+        // La mascota solo juega cuando no la estás usando
+        bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame;
         // Arranca escondido: solo se ve la burbuja
         Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); };
         Closed += (_, _) => Application.Current.Shutdown();
@@ -222,7 +225,7 @@ public partial class MainWindow : Window
                 if (text.ToLower().TrimEnd('.', '!') is "si" or "sí") await Execute(plan);
                 else Print("Plan cancelado.");
             }
-            else if (text.ToLower() == "ayuda") Print(Actions.Help);
+            else if (text.ToLower() == "ayuda") Print(UserHelp);
             else if (text.ToLower().TrimEnd('.', '!') == "salir") Application.Current.Shutdown();
             else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
             {
@@ -282,7 +285,7 @@ public partial class MainWindow : Window
                 }
             }
         }
-        catch (Exception ex) { failed = true; Print("Error: " + ex.Message); }
+        catch (Exception ex) { failed = true; Print(Friendly(ex)); Voice.Speak(Friendly(ex)); }
         finally
         {
             busy = false;
