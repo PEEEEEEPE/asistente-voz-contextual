@@ -133,7 +133,6 @@ class Bubble : Window
         void Dizzy()
         {
             Face("mareado");
-            if (!Muted) Voice.Speak("Ay, me mareo");
             tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 720, TimeSpan.FromSeconds(1.6))
                 { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             stars.Children.Clear();
