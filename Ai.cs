@@ -13,7 +13,7 @@ static class Ai
     public static string Context = ""; // ventana activa
 
     public static Task<string> Answer(string question) => Chat(
-        $"Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}. {Context}", question);
+        $"No puedes ver mensajes, correos ni apps del usuario: nunca afirmes lo que hay en ellos. Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}. {Context}", question);
 
     static readonly List<(string Role, string Text)> history = new();
     public static void Forget() => history.Clear();
@@ -70,6 +70,7 @@ static class Ai
 Ejemplos: ""quiero oír música"" -> abrir spotify. ""está muy fuerte"" -> bajar volumen. ""tengo que hacer una carta"" -> abrir word.
 Además de la lista puedes usar: modo estudio | termina | avisame en N minutos | recuerdame X en N minutos | examen X | que me toca hoy | ponte COLOR.
 Si falta un dato importante, responde con R: y pregunta solo eso. No inventes órdenes que no pidieron.
+Tú NO puedes ver mensajes ni correos: nunca digas si hay o no. Para eso responde solo la orden: revisar whatsapp, revisar correo o revisar instagram.
 ";
 
     public static async Task<List<string>> Plan(string request)

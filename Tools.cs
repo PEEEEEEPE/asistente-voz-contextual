@@ -44,6 +44,8 @@ public partial class MainWindow
     async Task<bool> StudyTools(string said)
     {
         var t = said.Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u');
+        // Reconoce "wats", "watsapp", "guasap"... como WhatsApp
+        t = Regex.Replace(t, @"\b(?:wh?at+[sz]+[ -]?a?p*|wat+[sz]?\w*ap+|w[ah]s+a+p+|guat?s+\w*|wsp|wpp)\b", "whatsapp");
 
         var now = DateTime.Now;
         var spanish = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
