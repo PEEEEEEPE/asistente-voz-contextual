@@ -6,9 +6,9 @@ namespace AsistentePC;
 static class Jarvis
 {
     // Va a la bandeja, la mira una vez y regresa a tu ventana
-    public static async Task<string> Inbox(bool mail, IntPtr back)
+    public static async Task<string> Inbox(string tab, IntPtr back)
     {
-        var (tab, url) = mail ? ("Gmail", "https://mail.google.com") : ("WhatsApp", "https://web.whatsapp.com");
+        var url = tab switch { "Gmail" => "https://mail.google.com", "Instagram" => "https://www.instagram.com/direct/inbox/", _ => "https://web.whatsapp.com" };
         if (!Tabs.Select(tab)) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         await Task.Delay(4000);
         var answer = await Screen.Ask($"Es mi bandeja de {tab}. Di de quién es cada mensaje visible y de qué trata, "

@@ -102,9 +102,13 @@ public partial class MainWindow
             Print(draft + "\n\nYa está copiada: haz clic en la caja del chat, pulsa Ctrl+V, revísala y pulsa Enter.");
             Voice.Speak("Lista, revísala antes de enviarla");
         }
-        else if (Regex.IsMatch(q, @"^(lee|leeme|revisa|revisame|dime)\b.*\b(correos?|gmail|mensajes|whatsapp)|^quien me (escribio|mando)"))
+        else if (Regex.IsMatch(q, @"^[\s¿]*(?:(?:oye|porfa|porfis|por favor|puedes|podes|quiero que|quiero|dime|decime|si)\s+)*(?:(?:lee|leeme|leer|leas|revisa|revisame|revisar|revises|checa|chequea|mira|mirame|ver|muestrame|fijate)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|(?:tengo|hay|me llego|me llegaron|llego)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|quien(?:es)? me (?:ha )?(?:escribio|escribieron|escrito|mando|mandaron|mandado|hablo|hablaron|envio|enviaron)\b|me (?:escribieron|mandaron|hablaron|enviaron)\b|(?:mis|los) (?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|que (?:hay|tengo|me llego)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b)")
+            || Regex.IsMatch(q, @"^(?!.*\b(?:abre|abrir|abreme|escribe|escribir|escribele|manda|mandar|mandale|envia|enviar|enviale|borra|borrar|elimina|copia|pega|pasa|responde|respondele|contesta|conecta|conectar|cierra|busca|anota|como|resume|explica|traduce|recuerdame|avisame|que es)\b)(?:.*\b(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|.*\balguien me (?:ha )?(?:escribio|escrito|mando|mandado|hablo|hablado)\b)"))
         {
-            bool mail = q.Contains("correo") || q.Contains("gmail") || q.StartsWith("quien me");
+            bool insta = Regex.IsMatch(q, @"\b(instagram|insta|ig|dms?)\b");
+            bool whats = Regex.IsMatch(q, @"\b(whatsapp|whats|wasap|guasap|wsp|wpp|mensajes?)\b");
+            bool mail = Regex.IsMatch(q, @"\b(correos?|e?mails?|gmail)\b") || (!insta && !whats);
+            var app = mail ? "Gmail" : insta ? "Instagram" : "WhatsApp";
             // Con tu script de Google: sin abrir nada y sin pasar por la IA
             var link = Path.Combine(AppContext.BaseDirectory, "correo.txt");
             if (mail && File.Exists(link))
@@ -118,7 +122,7 @@ public partial class MainWindow
             var back = GetForegroundWindow();
             await Run(new()); // vuelve a tu ventana y se quita de en medio
             back = GetForegroundWindow();
-            Tell(await Jarvis.Inbox(mail, back));
+            Tell(await Jarvis.Inbox(app, back));
         }
         else if (Regex.IsMatch(q, @"^(dime|muestrame|cuales son|que)\b.*\barchivos")) Tell(Jarvis.Files());
         else if (q is "buenos dias" or "resumen del dia" or "que tengo hoy" or "que tengo para hoy")
