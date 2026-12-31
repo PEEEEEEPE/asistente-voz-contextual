@@ -27,8 +27,8 @@ partial class Bubble
         for (int i = 0; i < 2; i++)
         {
             var leg = new Canvas();
-            var limb = new Rectangle { Width = 7, Height = 12, RadiusX = 3.5, RadiusY = 3.5, Fill = new SolidColorBrush(Color.FromRgb(38, 110, 160)) };
-            var shoe = new Ellipse { Width = 15, Height = 9, Fill = new SolidColorBrush(color) };
+            var limb = new Rectangle { Width = 7, Height = 12, RadiusX = 3.5, RadiusY = 3.5, Fill = Volume(Color.FromRgb(38, 110, 160)) };
+            var shoe = new Ellipse { Width = 15, Height = 9, Fill = Volume(color) };
             Canvas.SetLeft(shoe, -4); Canvas.SetTop(shoe, 8);
             leg.Children.Add(limb); leg.Children.Add(shoe);
             Canvas.SetLeft(leg, i == 0 ? 28 : 53); Canvas.SetTop(leg, 70);
@@ -40,6 +40,16 @@ partial class Bubble
             feet.Children.Add(leg);
         }
         ((Grid)Content).Children.Insert(0, feet); // detrás del cuerpo
+    }
+
+    // Luz arriba y sombra en el borde: se ven redondas como el cuerpo
+    static Brush Volume(Color tone)
+    {
+        var brush = new RadialGradientBrush { GradientOrigin = new Point(0.3, 0.2), Center = new Point(0.45, 0.4), RadiusX = 0.75, RadiusY = 0.75 };
+        brush.GradientStops.Add(new GradientStop(Colors.White, 0));
+        brush.GradientStops.Add(new GradientStop(tone, 0.4));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb((byte)(tone.R / 3), (byte)(tone.G / 3), (byte)(tone.B / 3)), 1));
+        return brush;
     }
 
     void HideFeet(object? sender = null, EventArgs? e = null)
