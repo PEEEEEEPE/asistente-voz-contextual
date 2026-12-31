@@ -73,13 +73,10 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        // Sin aceleración por GPU: esta interfaz es simple y así usa menos memoria
-        System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
         Protect();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
-        IsVisibleChanged += (_, _) => Trim();
         Input.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) { Mic.Cancel(); Hide(); e.Handled = true; }
@@ -105,17 +102,6 @@ public partial class MainWindow : Window
         // Arranca escondido: solo se ve la burbuja
         Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); };
         Closed += (_, _) => Application.Current.Shutdown();
-    }
-
-    [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr process);
-
-    // Al esconderse, libera memoria que no está usando
-    void Trim()
-    {
-        if (IsVisible) return;
-        GC.Collect();
-        using var me = System.Diagnostics.Process.GetCurrentProcess();
-        EmptyWorkingSet(me.Handle);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
