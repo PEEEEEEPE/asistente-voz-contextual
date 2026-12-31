@@ -100,7 +100,7 @@ partial class Bubble : Window
         Cursor = Cursors.Hand;
         ToolTip = "Clic: hablar. Arrastrar: mover. Clic derecho: silenciar.";
 
-        plate = new Border { Width = 66, Height = 66, CornerRadius = new CornerRadius(18), Background = Brushes.Black, Child = face };
+        plate = new Border { Width = 66, Height = 66, CornerRadius = new CornerRadius(20), Background = Brushes.Black, Child = face };
         plate.Measure(new Size(66, 66));
         plate.Arrange(new Rect(0, 0, 66, 66));
         var circle = new Border { Width = 88, Height = 88, Background = Brushes.Transparent, Child = Body3D.Create(plate, out turn) };

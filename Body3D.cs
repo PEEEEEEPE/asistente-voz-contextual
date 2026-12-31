@@ -44,7 +44,9 @@ static class Body3D
         var mascot = new Model3DGroup();
         mascot.Children.Add(new GeometryModel3D(body, skin));
         var front = new MaterialGroup();
-        front.Children.Add(new DiffuseMaterial(Brushes.Black));
+        // Fondo negro con las esquinas redondeadas, igual que la carita (antes sobresalían cuadradas)
+        front.Children.Add(new DiffuseMaterial(new DrawingBrush(new GeometryDrawing(Brushes.Black, null,
+            new RectangleGeometry(new Rect(0, 0, 66, 66), 20, 20)))));
         front.Children.Add(new EmissiveMaterial(new VisualBrush(screen)));
         mascot.Children.Add(new GeometryModel3D(plate, front));
         turn = new AxisAngleRotation3D(new Vector3D(0, 1, 0), 0);
