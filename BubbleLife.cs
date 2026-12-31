@@ -36,6 +36,7 @@ partial class Bubble
         double x = Left, y = Top;
         BeginAnimation(LeftProperty, null); BeginAnimation(TopProperty, null);
         Left = x; Top = y;
+        HideFeet();
     }
 
     void Turn(double from, double to, int ms, bool back)
@@ -65,6 +66,7 @@ partial class Bubble
         turn.BeginAnimation(AxisAngleRotation3D.AngleProperty, look);
         Left = to;
         BeginAnimation(LeftProperty, new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms)) { FillBehavior = FillBehavior.Stop });
+        Steps(ms);
         // pasitos
         BeginAnimation(TopProperty, new DoubleAnimation(Top, Top - 7, TimeSpan.FromMilliseconds(180))
         { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(ms)), FillBehavior = FillBehavior.Stop });

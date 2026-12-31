@@ -11,6 +11,7 @@ public partial class MainWindow
     {
         e.Handled = true;
         busy = false;
+        bubble.Thinking(false);
         ShowPanel();
         Print(Friendly(e.Exception));
         bubble.Face("triste");

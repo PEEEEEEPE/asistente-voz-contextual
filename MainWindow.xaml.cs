@@ -52,8 +52,10 @@ public partial class MainWindow : Window
     async Task FinishRecording()
     {
         if (!Mic.Recording) return;
+        bubble.Thinking(true);
         try { listening = false; Input.Text = await Mic.Stop(); await Submit(); }
         catch (Exception ex) { ShowPanel(); Print(ex.Message); }
+        finally { if (!busy) bubble.Thinking(false); }
     }
 
     async Task Dictate()
@@ -201,6 +203,7 @@ public partial class MainWindow : Window
             bubble.Face(said == "hola" ? "feliz" : "amor");
             return;
         }
+        bubble.Thinking(true);
         try
         {
             if (pending != null)
@@ -274,6 +277,7 @@ public partial class MainWindow : Window
         finally
         {
             busy = false;
+            bubble.Thinking(false);
             bubble.Face(failed ? "triste" : "feliz");
             // Solo aparece la ventana si hay algo que leer o confirmar
             if (pending != null || failed || said == "ayuda") ShowPanel();

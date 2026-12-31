@@ -210,6 +210,7 @@ partial class Bubble : Window
             if (!moved) Face("sorpresa");
             moved = true;
             Moved();
+            Steps(350); // patalea mientras la llevas
             Left += delta.X;
             double lean = Math.Clamp(-delta.X * 3, -20, 20);
             Shake(delta.X);
