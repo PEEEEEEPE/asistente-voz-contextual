@@ -14,7 +14,6 @@ public partial class MainWindow : Window
     List<string>? pending;       // plan de la IA esperando confirmación
     bool busy;
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int max);
-    readonly System.Windows.Threading.DispatcherTimer record = new() { Interval = TimeSpan.FromSeconds(7) };
     static string SeeFile => System.IO.Path.Combine(AppContext.BaseDirectory, "ver.on");
     Bubble bubble = null!;
     Fan fan = null!;
@@ -42,16 +41,16 @@ public partial class MainWindow : Window
     // Con clave de IA graba tu voz; sin clave usa el dictado de Windows
     async Task Listen()
     {
+        if (busy) return;
         if (Environment.GetEnvironmentVariable("AI_KEY") == null) { await Dictate(); return; }
         if (Mic.Recording) { await FinishRecording(); return; }
-        try { Mic.Start(); } catch (Exception ex) { ShowPanel(); Print(ex.Message); return; }
+        try { Mic.Start(() => _ = FinishRecording()); } catch (Exception ex) { ShowPanel(); Print(ex.Message); return; }
         bubble.Face("escucha");
-        record.Stop(); record.Start();
+        giveUp.Stop(); // ahora el micrófono se cierra solo
     }
 
     async Task FinishRecording()
     {
-        record.Stop();
         if (!Mic.Recording) return;
         try { listening = false; Input.Text = await Mic.Stop(); await Submit(); }
         catch (Exception ex) { ShowPanel(); Print(ex.Message); }
@@ -78,13 +77,12 @@ public partial class MainWindow : Window
         System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         InitializeComponent();
         Protect();
-        record.Tick += async (_, _) => await FinishRecording();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
         IsVisibleChanged += (_, _) => Trim();
         Input.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) { Hide(); e.Handled = true; }
+            if (e.Key == Key.Escape) { Mic.Cancel(); Hide(); e.Handled = true; }
             if (e.Key == Key.Up) { Input.Text = last; Input.CaretIndex = last.Length; e.Handled = true; }
         };
         Input.TextChanged += (_, _) => { pause.Stop(); if (listening) pause.Start(); };
@@ -93,7 +91,7 @@ public partial class MainWindow : Window
         Print("Listo. Escribe \"ayuda\" para ver los comandos.");
         bubble = new Bubble(() => fan.Toggle(bubble.Left + 44, bubble.Top + 44), () =>
         {
-            listening = false; pause.Stop(); pending = null; Input.Clear();
+            Mic.Cancel(); listening = false; pause.Stop(); pending = null; Input.Clear();
             Print(bubble.Muted ? "Silenciado." : "Activo otra vez.");
         });
         fan = new Fan(
@@ -134,7 +132,7 @@ public partial class MainWindow : Window
         if (msg == 0x0312) // WM_HOTKEY
         {
             // En un juego no abre ventanas: solo escucha
-            if (InGame) { target = GetForegroundWindow(); _ = Listen(); }
+            if (InGame) { if (!busy) { target = GetForegroundWindow(); _ = Listen(); } }
             else Open(GetForegroundWindow());
             handled = true;
         }
@@ -150,6 +148,7 @@ public partial class MainWindow : Window
 
     void Open(IntPtr current, bool microphone = true)
     {
+        if (busy) return; // no interrumpe la orden que se está haciendo
         if (current != new WindowInteropHelper(this).Handle) target = current;
         if (microphone && !bubble.Muted)
         {

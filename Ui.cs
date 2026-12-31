@@ -10,8 +10,14 @@ static class Ui
         var window = AutomationElement.FromHandle(Actions.GetForegroundWindow());
         for (int attempt = 0; attempt < 6; attempt++)
         {
-            var item = Find(window, name);
-            if (item != null) { Activate(item); await Task.Delay(700); return; }
+            var current = window;
+            bool pressed = await Background.Run(() =>
+            {
+                var item = Find(current, name);
+                if (item != null) Activate(item);
+                return item != null;
+            });
+            if (pressed) { await Task.Delay(700); return; }
             await Task.Delay(400);
             window = AutomationElement.FromHandle(Actions.GetForegroundWindow());
         }

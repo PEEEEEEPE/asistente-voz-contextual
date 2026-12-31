@@ -23,8 +23,8 @@ static class Pages
 
     public static async Task Check(string site)
     {
-        var titles = Titles();
-        if (titles.Count == 0) { await Task.Delay(1000); titles = Titles(); } // el navegador puede tardar
+        var titles = await Background.Run(Titles);
+        if (titles.Count == 0) { await Task.Delay(1000); titles = await Background.Run(Titles); } // el navegador puede tardar
 
         var tab = titles.FirstOrDefault(t => t.Contains(site, StringComparison.OrdinalIgnoreCase));
         string answer;

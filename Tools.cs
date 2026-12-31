@@ -105,7 +105,7 @@ public partial class MainWindow
             Voice.Speak("Lista, revísala antes de enviarla");
         }
         else if (Regex.IsMatch(q, @"^[\s¿]*(?:(?:oye|porfa|porfis|por favor|puedes|podes|quiero que|quiero|dime|decime|si)\s+)*(?:(?:lee|leeme|leer|leas|revisa|revisame|revisar|revises|checa|chequea|mira|mirame|ver|muestrame|fijate)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|(?:tengo|hay|me llego|me llegaron|llego)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|quien(?:es)? me (?:ha )?(?:escribio|escribieron|escrito|mando|mandaron|mandado|hablo|hablaron|envio|enviaron)\b|me (?:escribieron|mandaron|hablaron|enviaron)\b|(?:mis|los) (?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|que (?:hay|tengo|me llego)(?:\s+(?:mi|mis|el|los|la|las|si|hay|tengo|algo|algun|alguno|en|de|del|nuevos?|ultimos?|que|me|llego|llegaron|ver|al|a))*\s+(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b)")
-            || Regex.IsMatch(q, @"^(?!.*\b(?:abre|abrir|abreme|escribe|escribir|escribele|manda|mandar|mandale|envia|enviar|enviale|borra|borrar|elimina|copia|pega|pasa|responde|respondele|contesta|conecta|conectar|cierra|busca|anota|como|resume|explica|traduce|recuerdame|avisame|que es)\b)(?:.*\b(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|.*\balguien me (?:ha )?(?:escribio|escrito|mando|mandado|hablo|hablado)\b)"))
+            || Regex.IsMatch(q, @"^(?!.*\b(?:abre|abrir|abreme|escribe|escribir|escribele|manda|mandar|mandale|envia|enviar|enviale|borra|borrar|elimina|copia|pega|pasa|responde|respondele|contesta|conecta|conectar|cierra|cerrar|cierrame|cerrame|abri|abrime|abras|inicia|iniciar|lanza|lanzar|ejecuta|ejecutar|arranca|entra|metete|ir a|ve a|anda a|cambia a|cambiate a|enfoca|minimiza|minimizar|buscar|buscame|googlea|busca|anota|como|resume|explica|traduce|recuerdame|avisame|que es)\b)(?:.*\b(?:correos?|mails?|emails?|gmail|mensajes?|whatsapp|whats|wasap|guasap|wsp|wpp|instagram|insta|ig|dms?)\b|.*\balguien me (?:ha )?(?:escribio|escrito|mando|mandado|hablo|hablado)\b)"))
         {
             bool insta = Regex.IsMatch(q, @"\b(instagram|insta|ig|dms?)\b");
             bool whats = Regex.IsMatch(q, @"\b(whatsapp|whats|wasap|guasap|wsp|wpp|mensajes?)\b");
@@ -154,10 +154,16 @@ public partial class MainWindow
             exam = true; Ai.Forget();
             Tell(await Ai.Chat(ExamRules, "Tema: " + topic));
         }
-        else if (exam) Tell(await Ai.Chat(ExamRules, said));
+        else if (exam && !IsDeviceOrder(said)) Tell(await Ai.Chat(ExamRules, said));
         else return false;
         return true;
     }
+
+    // Durante un examen, una orden corta como "abre spotify" no es una respuesta
+    static bool IsDeviceOrder(string said) =>
+        said.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 5
+        && Words.Understand(said).FirstOrDefault() is string first
+        && Regex.IsMatch(first, "^(abrir |ir a |cerrar|minimizar|subir volumen|bajar volumen|silenciar|captura|callar)");
 
     const string ExamRules = "Eres un profesor. Haz una sola pregunta a la vez sobre el tema. Cuando respondan, di si está bien, corrige en una frase y haz la siguiente. En español.";
 

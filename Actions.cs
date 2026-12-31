@@ -116,7 +116,8 @@ static class Actions
         {
             if (lower != "cerrar")
             {
-                if (Tabs.Select(Arg(7))) { await Task.Delay(500); await Ctrl('W'); return; }
+                var tabName = Arg(7);
+                if (await Background.Run(() => Tabs.Select(tabName))) { await Task.Delay(500); await Ctrl('W'); return; }
                 Focus(Arg(7)); await Task.Delay(400);
             }
             var h = GetForegroundWindow();
@@ -152,8 +153,13 @@ static class Actions
 
     static async Task Open(string name)
     {
-        if (!Aliases.ContainsKey(name) && FindApp(name) == null && Tabs.Select(name)) return;
-        var file = Aliases.GetValueOrDefault(name) ?? FindApp(name) ?? FindShortcut(name) ?? Sites.GetValueOrDefault(name) ?? name;
+        var file = Aliases.GetValueOrDefault(name);
+        if (file == null)
+        {
+            file = await Background.Run(() => FindApp(name)); // una sola vez
+            if (file == null && await Background.Run(() => Tabs.Select(name))) return;
+            file ??= await Background.Run(() => FindShortcut(name)) ?? Sites.GetValueOrDefault(name) ?? name;
+        }
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception) { Web(name); await Task.Delay(1000); }
     }

@@ -1,40 +1,72 @@
 using System.IO;
 using System.Net.Http;
-using System.Runtime.InteropServices;
 using System.Text.Json;
+using NAudio.Wave;
 
 namespace AsistentePC;
 
 // Graba tu voz y Groq (Whisper) la pasa a texto
 static class Mic
 {
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int mciSendString(string command, System.Text.StringBuilder? result, int size, IntPtr callback);
     public static bool Recording { get; private set; }
-    static readonly string File_ = Path.Combine(Path.GetTempPath(), "asistente.wav");
+    static WaveInEvent? input;
+    static MemoryStream? data;
+    static WaveFileWriter? writer;
+    static TaskCompletionSource? stopped;
 
-    static void Mci(string command)
+    // done se llama una vez, cuando dejas de hablar
+    public static void Start(Action done)
     {
-        if (mciSendString(command, null, 0, IntPtr.Zero) != 0)
+        Cancel();
+        var device = new WaveInEvent { WaveFormat = new WaveFormat(16000, 16, 1), BufferMilliseconds = 100 };
+        var memory = new MemoryStream();
+        var wave = new WaveFileWriter(memory, device.WaveFormat);
+        var end = new TaskCompletionSource();
+        var silence = new Silence();
+        bool told = false;
+        device.DataAvailable += (_, e) =>
+        {
+            if (!wave.CanWrite) return;
+            wave.Write(e.Buffer, 0, e.BytesRecorded);
+            int peak = 0;
+            for (int i = 0; i + 1 < e.BytesRecorded; i += 2) peak = Math.Max(peak, Math.Abs((int)BitConverter.ToInt16(e.Buffer, i)));
+            if (silence.Ended(peak, e.BytesRecorded / 32) && !told && input == device) { told = true; done(); }
+        };
+        device.RecordingStopped += (_, _) => end.TrySetResult();
+        try { device.StartRecording(); }
+        catch (Exception)
+        {
+            device.Dispose();
             throw new InvalidOperationException("No pude usar el micrófono. Revisa Sonido > Entrada.");
+        }
+        input = device; data = memory; writer = wave; stopped = end;
+        Recording = true;
     }
 
-    public static void Start()
+    // Cierra el micrófono sin enviar nada
+    public static void Cancel()
     {
-        mciSendString("close rec", null, 0, IntPtr.Zero);
-        Mci("open new type waveaudio alias rec");
-        mciSendString("set rec bitspersample 16 channels 1 samplespersec 16000 bytespersec 32000 alignment 2", null, 0, IntPtr.Zero);
-        Mci("record rec");
-        Recording = true;
+        if (!Recording) return;
+        Recording = false;
+        var device = input!;
+        input = null;
+        device.RecordingStopped += (_, _) => device.Dispose(); // se libera cuando ya paró
+        device.StopRecording();
     }
 
     public static async Task<string> Stop()
     {
         Recording = false;
-        Mci("stop rec");
-        Mci($"save rec \"{File_}\"");
-        Mci("close rec");
-        var audio = await File.ReadAllBytesAsync(File_);
-        File.Delete(File_);
+        var device = input!;
+        var memory = data!;
+        var wave = writer!;
+        var end = stopped!;
+        input = null;
+        device.StopRecording();
+        await end.Task; // llegan los últimos trocitos
+        device.Dispose();
+        wave.Dispose(); // termina la cabecera del .wav
+        var audio = memory.ToArray();
         // Si no se oye nada, no se gasta cupo
         int peak = 0;
         for (int i = 44; i + 1 < audio.Length; i += 2) peak = Math.Max(peak, Math.Abs((int)BitConverter.ToInt16(audio, i)));
