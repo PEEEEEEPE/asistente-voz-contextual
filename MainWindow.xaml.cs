@@ -111,7 +111,8 @@ public partial class MainWindow : Window
             if (shots >= 0 && shots + 1 < args.Length)
             {
                 Hide();
-                await new Hub(_ => { }).Capture(args[shots + 1]);
+                try { await new Hub(_ => { }).Capture(args[shots + 1]); }
+                catch (Exception ex) { System.IO.Directory.CreateDirectory(args[shots + 1]); System.IO.File.WriteAllText(System.IO.Path.Combine(args[shots + 1], "error.txt"), ex.ToString()); }
                 Application.Current.Shutdown();
                 return;
             }
