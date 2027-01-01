@@ -4,9 +4,11 @@
 <style>body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0b1018;color:#fff;font:16px sans-serif}
 header{display:flex;gap:10px;align-items:center;padding:12px;background:#171c25}header img{width:44px;height:44px;border-radius:12px}header b{flex:1}
 #m{flex:1;overflow:auto;padding:12px}p{white-space:pre-wrap;padding:10px 14px;border-radius:16px;background:#171c25;width:fit-content;max-width:85%}p.yo{margin-left:auto;background:#0a6c9c}
+nav{display:flex;gap:8px;overflow-x:auto;padding:0 10px}nav button{white-space:nowrap;background:#171c25;color:#fff;border:1px solid #2b3442}
 footer{display:flex;gap:8px;padding:10px}input{flex:1;min-width:0;border:1px solid #2b3442;border-radius:22px;padding:12px;background:#171c25;color:#fff;font-size:16px}
 button{border:0;border-radius:22px;padding:12px 14px;background:#00e5f0;color:#000}</style>
 <header><img src="icon-192.png" alt=""><b>Lumi</b><button id="key" aria-label="Clave de IA">🔑</button></header><div id="m" aria-live="polite"></div>
+<nav id="chips"></nav>
 <footer><button id="mic" aria-label="Hablar" hidden>🎤</button><input id="q" aria-label="Mensaje" placeholder="Escríbele a Lumi…"><button id="send" aria-label="Enviar">➤</button></footer>
 <script src="lumi.js"></script>
 <script>
@@ -32,6 +34,11 @@ async function send() {
   const timer = text.match(/^(?:av[ií]same|recu[eé]rdame) en (\d+) minutos?$/i);
   if (timer) { setTimeout(() => say("⏰ ¡Ya pasó el tiempo!"), timer[1] * 60000); return say("Te aviso. Deja la app abierta."); }
   try { say(offline(text, localStorage) ?? await ask(text)); } catch (e) { say("No pude conectar."); }
+}
+for (const [label, start] of [["Resumir", "Resume: "], ["Explicar", "Explica fácil: "], ["Corregir", "Corrige la ortografía: "], ["Preguntas de repaso", "Hazme preguntas de repaso sobre: "], ["Promedio", "promedio de "], ["Nueva tarea", "agrega tarea "]]) {
+  const b = document.createElement("button"); b.textContent = label;
+  b.onclick = () => { $("q").value = start; $("q").focus(); };
+  $("chips").append(b);
 }
 $("send").onclick = () => { voice = false; send(); };
 $("q").onkeydown = e => { if (e.key === "Enter") { voice = false; send(); } };

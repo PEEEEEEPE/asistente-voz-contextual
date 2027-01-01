@@ -11,9 +11,6 @@ static class Lumi
     public static string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AsistentePC");
     static readonly Random random = new();
     static readonly Dictionary<string, int> last = new();
-    static int secret;               // juego de adivinar
-    static DateTime? started;        // cronómetro
-
     // Elige una frase distinta a la de la vez anterior
     static string Pick(string kind, params string[] options)
     {
@@ -38,13 +35,7 @@ static class Lumi
         if (said.StartsWith("lumi ")) said = said[5..];
         if (said.EndsWith(" lumi")) said = said[..^5];
 
-        if (secret > 0 && int.TryParse(said, out var guess))
-        {
-            if (guess < secret) return Pick("mas", "Más alto.", "Sube un poco.", "Te quedaste corto.");
-            if (guess > secret) return Pick("menos", "Más bajo.", "Baja un poco.", "Te pasaste.");
-            secret = 0;
-            return Pick("gana", "¡Correcto! Ganaste.", "¡Eso! Adivinaste.", "¡Bien jugado! Era ese.");
-        }
+        if (Grades(said) is string grade) return grade;
 
         switch (said)
         {
@@ -53,47 +44,13 @@ static class Lumi
             case "como estas" or "como te va" or "que haces" or "hola como estas":
                 return Pick("estas", "Muy bien, lista para ayudar. ¿Y tú?", "Aquí, esperando tu próxima idea. ¿Cómo estás tú?", "¡Con mucha energía! ¿Qué tal tu día?");
             case "quien eres" or "como te llamas" or "cual es tu nombre" or "que eres" or "presentate":
-                return Pick("quien", "Soy Lumi, tu asistente.", "Me llamo Lumi y vivo en tu pantalla.", "¡Lumi, a tus órdenes!", "Soy Lumi, la mascota que te ayuda con tu PC.");
+                return Pick("quien", "Soy Lumi, tu asistente.", "Me llamo Lumi y vivo en tu pantalla.", "¡Lumi, a tus órdenes!", "Soy Lumi, te ayudo a estudiar y trabajar.");
             case "que puedes hacer" or "que sabes hacer":
-                return Pick("puedo", "Abro apps, llevo tus tareas, cuento chistes y mucho más. Escribe \"ayuda\".", "Bastante: escribe \"ayuda\" y te muestro la lista.");
+                return Pick("puedo", "Te ayudo a estudiar y trabajar: resumo, explico, corrijo textos y llevo tus tareas. Escribe \"ayuda\".", "Estudio y trabajo: escribe \"ayuda\" y te muestro la lista.");
             case "gracias" or "muchas gracias":
                 return Pick("gracias", "¡Con gusto!", "Para eso estoy.", "¡De nada!", "Cuando quieras.");
             case "adios" or "bye" or "hasta luego" or "nos vemos":
                 return Pick("adios", "¡Hasta luego!", "Nos vemos pronto.", "¡Que te vaya bien!");
-            case "te quiero":
-                return Pick("quiero", "¡Qué lindo! Me alegra ayudarte.", "Gracias, me sacaste una sonrisa.");
-            case "cuentame un chiste" or "dime un chiste" or "chiste" or "otro chiste":
-                return Pick("chiste", "¿Qué le dice un bit al otro? Nos vemos en el bus.",
-                    "¿Por qué la computadora fue al médico? Porque tenía un virus.",
-                    "¿Qué hace una abeja en el gimnasio? Zum-ba.",
-                    "¿Por qué el libro de mate está triste? Tiene muchos problemas.",
-                    "¿Qué le dice una pared a la otra? Nos vemos en la esquina.");
-            case "dime una adivinanza" or "adivinanza":
-                return Pick("adivinanza", "Tiene agujas pero no cose. ¿Qué es? (el reloj)",
-                    "Cuanto más le quitas, más grande es. ¿Qué es? (un hoyo)",
-                    "Tiene teclas pero no abre puertas. ¿Qué es? (el teclado o un piano)");
-            case "dime un dato curioso" or "dato curioso":
-                return Pick("dato", "Los pulpos tienen tres corazones.", "Un día en Venus dura más que su año.",
-                    "La miel bien guardada puede durar muchísimos años.", "Los tiburones existen desde antes que los árboles.");
-            case "motivame" or "dame animos" or "frase del dia":
-                return Pick("animo", "Un paso pequeño hoy también cuenta.", "Empieza por cinco minutos; lo demás viene solo.", "Vas mejor de lo que crees. Sigue.");
-            case "tira una moneda" or "cara o cruz":
-                return random.Next(2) == 0 ? "Salió cara." : "Salió cruz.";
-            case "tira un dado":
-                return $"Salió {random.Next(1, 7)}.";
-            case "juguemos" or "adivina el numero" or "juego":
-                secret = random.Next(1, 101);
-                return "Pensé un número del 1 al 100. Adivínalo.";
-            case "me rindo" when secret > 0:
-                var was = secret; secret = 0;
-                return $"Era el {was}. ¡A la próxima!";
-            case "inicia cronometro" or "iniciar cronometro":
-                started = DateTime.Now;
-                return "Cronómetro en marcha.";
-            case "para cronometro" or "deten cronometro" or "detener cronometro":
-                if (started is not DateTime begin) return "No hay un cronómetro en marcha.";
-                var time = DateTime.Now - begin; started = null;
-                return $"Fueron {(int)time.TotalMinutes} minutos y {time.Seconds} segundos.";
             case "mis tareas" or "ver tareas":
                 var list = Tasks();
                 return list.Count == 0 ? "No tienes tareas pendientes." : "Tus tareas:\n" + string.Join("\n", list.Select((t, i) => $"{i + 1}. {t}"));
@@ -114,15 +71,29 @@ static class Lumi
         return null;
     }
 
+    // "promedio de 8 9 7.5" y "llevo 6.5 en el 60% y quiero 7"
+    static string? Grades(string said)
+    {
+        var es = CultureInfo.InvariantCulture;
+        var m = System.Text.RegularExpressions.Regex.Match(said, @"^(?:saca(?:me)? )?(?:el )?promedio(?: de)? ((?:\d+(?:\.\d+)?(?: y)? ?)+)$");
+        if (m.Success)
+        {
+            var grades = m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(n => n != "y").Select(n => double.Parse(n, es)).ToList();
+            return "Tu promedio es " + grades.Average().ToString("0.##", es) + ".";
+        }
+        m = System.Text.RegularExpressions.Regex.Match(said, @"^llevo (\d+(?:\.\d+)?) (?:en|de)(?: el| un)? (\d+) ?(?:%|por ciento)? y (?:quiero|necesito)(?: sacar)? (\d+(?:\.\d+)?)$");
+        if (!m.Success) return null;
+        double now = double.Parse(m.Groups[1].Value, es), done = double.Parse(m.Groups[2].Value, es), goal = double.Parse(m.Groups[3].Value, es);
+        if (done <= 0 || done >= 100) return "El porcentaje que llevas debe estar entre 1 y 99.";
+        var need = (goal * 100 - now * done) / (100 - done);
+        if (need <= 0) return "Ya alcanzaste esa nota.";
+        var text = $"Necesitas {need.ToString("0.##", es)} en el {(100 - done).ToString(es)} % que falta.";
+        return goal <= 10 && need > 10 ? text + " En escala de 10 ya no alcanza." : text;
+    }
+
     static List<string> Tasks()
     {
         var file = Path.Combine(Folder, "tareas.txt");
         return File.Exists(file) ? File.ReadAllLines(file).ToList() : new();
-    }
-
-    public static string Password()
-    {
-        const string letters = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789#$%&*";
-        return new string(Enumerable.Range(0, 16).Select(_ => letters[RandomNumberGenerator.GetInt32(letters.Length)]).ToArray());
     }
 }

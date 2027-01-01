@@ -1,16 +1,11 @@
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace AsistentePC;
 
 public partial class MainWindow
 {
-    [StructLayout(LayoutKind.Sequential)]
-    struct Power { public byte Line, Flag, Percent, Status; public int Life, FullLife; }
-    [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out Power power);
-
     // Respuestas y utilidades sin internet. Devuelve true si la orden era de estas
     bool Extra(string text, string said)
     {
@@ -18,18 +13,6 @@ public partial class MainWindow
         if (answer == null)
             switch (said)
             {
-                case "bateria" or "cuanta bateria tengo" or "batería" or "cuánta batería tengo":
-                    answer = GetSystemPowerStatus(out var p) && p.Percent <= 100
-                        ? $"Tienes {p.Percent} % de batería." : "No detecto batería en esta PC.";
-                    break;
-                case "cuanto espacio tengo" or "cuánto espacio tengo":
-                    var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
-                    answer = $"Quedan {drive.AvailableFreeSpace / 1_073_741_824} GB libres.";
-                    break;
-                case "crea una contraseña" or "nueva contraseña":
-                    Clipboard.SetText(Lumi.Password());
-                    answer = "Creé una contraseña segura y la copié. Pégala con Ctrl+V.";
-                    break;
                 case "sugerencia" or "reportar un error":
                     Process.Start(new ProcessStartInfo("https://github.com/PEEEEEEPE/asistente-voz-contextual/issues/new") { UseShellExecute = true });
                     answer = "Cuéntanos tu idea en la página que abrí.";
@@ -37,6 +20,17 @@ public partial class MainWindow
                 case "compartir lumi":
                     Clipboard.SetText("Prueba a Lumi, un asistente para Windows: https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/latest");
                     answer = "Copié el enlace. Pégalo donde quieras compartirme.";
+                    break;
+                case "cuenta las palabras" or "contar palabras" or "cuantas palabras son" or "cuántas palabras son":
+                    var copied = Clipboard.ContainsText() ? Clipboard.GetText() : "";
+                    var words = copied.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+                    answer = words > 0 ? $"Son {words} palabras." : "Primero copia el texto con Ctrl+C.";
+                    break;
+                case "mis apuntes" or "abre mis apuntes":
+                    var notes = Path.Combine(AppContext.BaseDirectory, "apuntes.txt");
+                    if (!File.Exists(notes)) { answer = "Aún no tienes apuntes. Selecciona un texto y di: anota esto."; break; }
+                    Process.Start("notepad.exe", $"\"{notes}\"");
+                    answer = "Abrí tus apuntes.";
                     break;
                 default: return false;
             }

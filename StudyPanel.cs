@@ -25,7 +25,9 @@ class StudyPanel : Window
             ("Modo estudio", "modo estudio"), ("Terminar", "termina"),
             ("Avisar en 10 min", "avisame en 10 minutos"), ("Avisar en 30 min", "avisame en 30 minutos"),
             ("Resumir", "resume esto"), ("Explicar", "explica esto"),
+            ("Corregir ortografía", "corrige esto"), ("Mejorar redacción", "mejora esto"),
             ("Traducir a inglés", "traduce esto al inglés"), ("Anotar", "anota esto"),
+            ("Mis apuntes", "mis apuntes"), ("Mis tareas", "mis tareas"),
             ("Examen de práctica", "examen"), ("¿Qué me toca hoy?", "que me toca hoy"),
             ("Editar horario", "editar horario"), ("Cerrar", "")
         })

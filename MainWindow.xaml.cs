@@ -292,7 +292,7 @@ public partial class MainWindow : Window
     static bool IsSafe(string command) =>
         (command.StartsWith("abrir ", StringComparison.OrdinalIgnoreCase) && Actions.IsKnown(command[6..].Trim())) ||
         System.Text.RegularExpressions.Regex.IsMatch(command,
-            "^(ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca|ponte )",
+            "^(ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     async Task Execute(List<string> plan)
