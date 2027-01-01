@@ -18,10 +18,7 @@ jobs:
         timeout-minutes: 3
         run: Start-Process -FilePath publicar/AsistentePC.exe -ArgumentList '--capturas','capturas' -Wait
       - if: github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: capturas
-          path: capturas
+        run: Get-ChildItem capturas/*.png | ForEach-Object { "FOTO $($_.BaseName) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) }
       # Solo se publica para los usuarios cuando tú lo decides: botón "Run workflow" o un commit con [publicar]
       - if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publicar]'))
         run: gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática"
