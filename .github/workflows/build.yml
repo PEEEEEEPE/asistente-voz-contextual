@@ -16,7 +16,7 @@ jobs:
       # Fotos de la ventana principal para revisar el diseño
       - if: github.ref != 'refs/heads/main'
         timeout-minutes: 3
-        run: Start-Process -FilePath publicar/AsistentePC.exe -ArgumentList '--capturas','capturas' -Wait
+        run: Start-Process -FilePath publicar/AsistentePC.exe -ArgumentList '--capturas',"$env:GITHUB_WORKSPACE\capturas" -Wait
       - if: github.ref != 'refs/heads/main'
         run: Get-ChildItem capturas/*.png | ForEach-Object { "FOTO $($_.BaseName) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) }
       # Solo se publica para los usuarios cuando tú lo decides: botón "Run workflow" o un commit con [publicar]
