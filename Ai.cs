@@ -40,7 +40,8 @@ static class Ai
         if (!timely && cache.TryGetValue(id, out var saved)) return saved;
         var model = Environment.GetEnvironmentVariable("AI_MODEL")
             ?? throw new InvalidOperationException("IA apagada. Define AI_MODEL (ver README).");
-        var url = Environment.GetEnvironmentVariable("AI_URL") ?? "http://localhost:11434/v1/chat/completions";
+        var url = Environment.GetEnvironmentVariable("AI_URL") ?? (Environment.GetEnvironmentVariable("AI_KEY") != null
+            ? "https://api.groq.com/openai/v1/chat/completions" : "http://localhost:11434/v1/chat/completions");
         using var message = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = JsonContent.Create(new

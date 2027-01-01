@@ -72,6 +72,10 @@ static class Actions
         ["discord"] = "https://discord.com/app",
     };
 
+    public static bool IsKnown(string name) => Aliases.ContainsKey(name) || Sites.ContainsKey(name)
+        || new[] { "notepad", "calc", "mspaint", "explorer", "chrome", "msedge", "opera", "spotify", "steam",
+            "discord", "excel", "powerpoint", "telegram", "zoom" }.Contains(name.ToLower());
+
     public static async Task Execute(string command)
     {
         var lower = command.ToLower();

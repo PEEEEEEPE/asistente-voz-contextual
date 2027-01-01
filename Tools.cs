@@ -29,7 +29,8 @@ public partial class MainWindow
     void Remind(TimeSpan wait, string what)
     {
         var timer = new DispatcherTimer { Interval = wait };
-        timer.Tick += (_, _) => { timer.Stop(); bubble.Face("sorpresa"); Tell("Recordatorio: " + what); };
+        reminders++;
+        timer.Tick += (_, _) => { timer.Stop(); reminders--; bubble.Face("sorpresa"); Tell("Recordatorio: " + what); };
         timer.Start();
     }
 

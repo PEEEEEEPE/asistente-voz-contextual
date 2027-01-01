@@ -41,5 +41,7 @@ public partial class MainWindow
           mira eso, ¿cómo se resuelve? · captura
         OTROS
           buenos días · dime mis archivos · ponte morado · actualízate · salir
+        CONFIGURACIÓN
+          conectar ia · privacidad · borrar permisos · no actualizar solo
         """;
 }

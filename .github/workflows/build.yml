@@ -1,7 +1,6 @@
 name: build
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,6 +13,8 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=1.0.${{ github.run_number }} -o publicar
-      - run: gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática"
+      # Solo se publica para los usuarios cuando tú lo decides: botón "Run workflow" o un commit con [publicar]
+      - if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publicar]'))
+        run: gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática"
         env:
           GH_TOKEN: ${{ github.token }}

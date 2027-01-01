@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     async Task Listen()
     {
         if (busy) return;
-        if (Environment.GetEnvironmentVariable("AI_KEY") == null) { await Dictate(); return; }
+        if (Environment.GetEnvironmentVariable("AI_KEY") == null || !Keys.IsGroq) { await Dictate(); return; }
         if (Mic.Recording) { await FinishRecording(); return; }
         try { Mic.Start(() => _ = FinishRecording()); } catch (Exception ex) { ShowPanel(); Print(ex.Message); return; }
         bubble.Face("escucha");
@@ -75,6 +75,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Keys.Load();
         InitializeComponent();
         Protect();
         Update.CleanOld();
@@ -87,7 +88,7 @@ public partial class MainWindow : Window
         Input.TextChanged += (_, _) => { pause.Stop(); if (listening) pause.Start(); };
         Input.PreviewKeyDown += (_, _) => { listening = false; pause.Stop(); }; // si tecleas, espera tu Enter
         pause.Tick += async (_, _) => { pause.Stop(); listening = false; await Submit(); };
-        Print("Listo. Escribe \"ayuda\" para ver los comandos.");
+        Print("Listo. Escribe \"ayuda\" para ver los comandos.\nPara activar la IA: copia tu clave de Groq y escribe \"conectar ia\".");
         bubble = new Bubble(() => fan.Toggle(bubble.Left + 44, bubble.Top + 44), () =>
         {
             Mic.Cancel(); listening = false; pause.Stop(); pending = null; Input.Clear();
@@ -102,7 +103,7 @@ public partial class MainWindow : Window
         // La mascota solo juega cuando no la estás usando
         bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame;
         // Arranca escondido: solo se ve la burbuja
-        Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); };
+        Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); StartAutoUpdate(); };
         Closed += (_, _) => Application.Current.Shutdown();
     }
 
@@ -214,6 +215,7 @@ public partial class MainWindow : Window
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(UserHelp);
+            else if (Setup(said)) { }
             else if (text.ToLower().TrimEnd('.', '!') == "salir") Application.Current.Shutdown();
             else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
             {
@@ -293,8 +295,9 @@ public partial class MainWindow : Window
     }
 
     static bool IsSafe(string command) =>
+        (command.StartsWith("abrir ", StringComparison.OrdinalIgnoreCase) && Actions.IsKnown(command[6..].Trim())) ||
         System.Text.RegularExpressions.Regex.IsMatch(command,
-            "^(abrir [^\\\\/:]+$|ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca|ponte )",
+            "^(ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca|ponte )",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     async Task Execute(List<string> plan)
