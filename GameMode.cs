@@ -30,7 +30,7 @@ public partial class MainWindow
             if (full)
             {
                 pill ??= new GamePill(() => { target = GetForegroundWindow(); _ = Listen(); });
-                fan.Hide(); studyPanel?.Hide(); bubble.Hide();
+                fan.Hide(); hub?.Hide(); bubble.Hide();
                 changing = true;
                 try
                 {

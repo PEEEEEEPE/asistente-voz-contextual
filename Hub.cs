@@ -224,7 +224,7 @@ class Hub : Window
         foreach (var d in due)
         {
             var next = d.Steps.FirstOrDefault(s => !s.Done);
-            Item(d.Title, Left(d.Due) + (next != null ? " · sigue: " + next.Text : ""), Btn("Ver", () => Go("Entregas")));
+            Item(d.Title, Remaining(d.Due) + (next != null ? " · sigue: " + next.Text : ""), Btn("Ver", () => Go("Entregas")));
         }
         if (due.Count == 0) Note("Nada pendiente. Agrega una en Entregas.");
 
@@ -253,7 +253,7 @@ class Hub : Window
         Row(Btn("Iniciar pomodoro", () => run("modo estudio")), Btn("Terminar", () => run("termina")), Btn("Deshacer", () => { Problem(new(Undo.Last())); Draw(); }));
     }
 
-    static string Left(DateTime due)
+    static string Remaining(DateTime due)
     {
         int days = (due.Date - DateTime.Today).Days;
         var date = due.ToString("d 'de' MMMM", System.Globalization.CultureInfo.GetCultureInfo("es-MX"));
@@ -293,7 +293,7 @@ class Hub : Window
         {
             var d = list[i];
             Section(d.Title);
-            Note(Left(d.Due), (d.Due - DateTime.Today).Days <= 2 ? Theme.Warn : Theme.Soft);
+            Note(Remaining(d.Due), (d.Due - DateTime.Today).Days <= 2 ? Theme.Warn : Theme.Soft);
             foreach (var step in d.Steps)
             {
                 var check = new CheckBox { Content = $"{step.Day:dd/MM}  ·  {step.Text}", IsChecked = step.Done };
