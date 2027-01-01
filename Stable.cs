@@ -19,7 +19,7 @@ public partial class MainWindow
 
     static string Friendly(Exception ex) => ex switch
     {
-        HttpRequestException { StatusCode: HttpStatusCode.Unauthorized } => "La clave de la IA no sirve. Crea otra en Groq y usa setx AI_KEY.",
+        HttpRequestException { StatusCode: HttpStatusCode.Unauthorized } => "La clave de la IA no sirve. Di \"desconectar ia\" y luego \"conectar ia\".",
         HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => "Llegaste al límite gratis de la IA. Espera un rato.",
         HttpRequestException { StatusCode: null } => "No hay conexión a internet o la red lo está bloqueando.",
         TaskCanceledException => "Tardó demasiado en responder. Intenta otra vez.",

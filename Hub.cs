@@ -700,13 +700,12 @@ class Hub : Window
         };
         target.Children.Add(calm);
         Section("Inteligencia artificial");
-        Note(Environment.GetEnvironmentVariable("AI_MODEL") == null ? "Sin conectar. Crea una clave gratis en console.groq.com y cópiala." : "Conectada.");
-        Row(Btn("Conectar con la clave copiada", () => { Keys.Connect(); Draw(); }, true), Btn("Desconectar", () => { Keys.Disconnect(); Draw(); }), Btn("Borrar permisos", Privacy.Forget));
+        Note(Environment.GetEnvironmentVariable("AI_MODEL") == null ? "Sin conectar. Es gratis: pulsa el botón y copia la clave que te den." : "Conectada.");
+        Row(Wait("Conectar la IA", async () => { if (await Keys.Connect()) Draw(); }, true), Btn("Desconectar", () => { Keys.Disconnect(); Draw(); }), Btn("Borrar permisos", Privacy.Forget));
         if (Environment.GetEnvironmentVariable("AI_MODEL") == null)
         {
             Section("Cómo conseguir tu clave de Groq");
             foreach (var step in Keys.Steps) Note(step, Theme.Ink);
-            Row(Btn("Abrir la página de Groq", () => Process.Start(new ProcessStartInfo("https://console.groq.com/keys") { UseShellExecute = true })));
         }
         Section("Privacidad");
         foreach (var line in Privacy.Summary.Trim().Split('\n').Skip(1)) Note(line.Trim());

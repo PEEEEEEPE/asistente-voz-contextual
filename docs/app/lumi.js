@@ -6,6 +6,20 @@ function pick(kind, options) {
   return options[last[kind] = i];
 }
 const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!,]/g, " ").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+// Calculadora sin ejecutar código: sumas, restas, productos, divisiones y paréntesis
+function calc(expression) {
+  const t = expression.replace(/x/g, "*").match(/\d+(?:\.\d+)?|[-+*\/()]/g) || [];
+  let i = 0;
+  const factor = () => {
+    if (t[i] === "-") { i++; return -factor(); }
+    if (t[i] === "(") { i++; const v = sum(); return t[i++] === ")" ? v : NaN; }
+    return /^\d/.test(t[i] || "") ? Number(t[i++]) : NaN;
+  };
+  const product = () => { let v = factor(); while (t[i] === "*" || t[i] === "/") v = t[i++] === "*" ? v * factor() : v / factor(); return v; };
+  const sum = () => { let v = product(); while (t[i] === "+" || t[i] === "-") v = t[i++] === "+" ? v + product() : v - product(); return v; };
+  const result = sum();
+  return i === t.length ? result : NaN;
+}
 function offline(text, store) {
   const said = plain(text).replace(/^lumi /, "").replace(/ lumi$/, "");
   if (/^(hola|holi|ola|hey|buenas|que onda|que tal|saludos|hola que tal|lumi)$/.test(said))
@@ -29,7 +43,7 @@ function offline(text, store) {
   if (/que hora es/.test(said)) return "Son las " + new Date().toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" }) + ".";
   if (/que (dia|fecha) es/.test(said)) return "Hoy es " + new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }) + ".";
   const sum = said.match(/^cuanto es ([\d\s.+\-*\/()x]+)$/);
-  if (sum) try { const r = Function('"use strict";return (' + sum[1].replace(/x/g, "*") + ")")(); if (Number.isFinite(r)) return "Es " + Math.round(r * 100) / 100 + "."; } catch (e) {}
+  if (sum) { const r = calc(sum[1]); if (Number.isFinite(r)) return "Es " + Math.round(r * 100) / 100 + "."; }
   let tasks = []; try { tasks = JSON.parse(store.getItem("tareas")) || []; } catch (e) {}
   const save = () => store.setItem("tareas", JSON.stringify(tasks));
   let m;

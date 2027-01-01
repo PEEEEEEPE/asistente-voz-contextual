@@ -177,9 +177,9 @@ static class Redact
         @"gsk_\w{10,}|sk-[\w-]{16,}|gh[pousr]_\w{20,}|(?<=(?:contraseña|password|clave)\s*[:=]\s*)\S+|\b(?:\d[ -]?){12,18}\d\b|(?<![\w/])(?:\+\d{1,3}[ -]?)?\b\d{4}[ -]?\d{4}\b(?![\w/])",
         RegexOptions.IgnoreCase);
 
-    public static (string Text, List<string> Hidden) Hide(string text)
+    public static (string Text, List<string> Hidden) Hide(string text, List<string>? hidden = null)
     {
-        var hidden = new List<string>();
+        hidden ??= new();
         var clean = Secret.Replace(text, m =>
         {
             // 2025-2026 es un rango de años, no un teléfono

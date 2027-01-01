@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 jobs:
   build:
     runs-on: windows-latest
@@ -34,7 +36,14 @@ jobs:
           name: Lumi-prueba
           path: publicar/AsistentePC.exe
       # Solo se publica para los usuarios cuando tú lo decides: botón "Run workflow" o un commit con [publicar]
+      # Comprobante firmado por GitHub de que el .exe salió de este código (no es la firma de Windows)
       - if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publicar]'))
-        run: gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática"
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: publicar/AsistentePC.exe
+      - if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publicar]'))
+        run: |
+          $huella = (Get-FileHash publicar/AsistentePC.exe -Algorithm SHA256).Hash.ToLower()
+          gh release create v${{ github.run_number }} publicar/AsistentePC.exe --title "Versión ${{ github.run_number }}" --notes "Compilación automática. SHA-256: $huella"
         env:
           GH_TOKEN: ${{ github.token }}
