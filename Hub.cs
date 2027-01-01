@@ -660,21 +660,24 @@ class Hub : Window
         Store.Save("notas", new List<Note> { new() { Title = "Reunión del grupo", Data = data, When = DateTime.Now } });
     }
 
-    // Fotos de cada página para revisar el diseño (solo se usa al compilar)
+    // Fotos para el video: usa las funciones de verdad con datos de ejemplo
     public async Task Capture(string target)
     {
         Directory.CreateDirectory(target);
+        Width = 1100; Height = 760;
         Show();
-        foreach (var (name, _) in Pages)
+        IEnumerable<DependencyObject> All(DependencyObject root) => LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().SelectMany(c => new[] { c }.Concat(All(c)));
+        TextBox Box(string hint) => All(body).OfType<TextBox>().First(b => ((string)b.Tag).StartsWith(hint));
+        void Press(string text) => All(body).OfType<Button>().First(b => b.Content as string == text).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        async Task Shot(string name)
         {
-            Go(name);
             await Task.Delay(900);
             var view = (FrameworkElement)Content;
-            var picture = new RenderTargetBitmap((int)view.ActualWidth, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            var area = new Rect(0, 0, view.ActualWidth, view.ActualHeight);
+            var picture = new RenderTargetBitmap((int)(area.Width * 2), (int)(area.Height * 2), 192, 192, PixelFormats.Pbgra32);
             var canvas = new DrawingVisual();
             using (var draw = canvas.RenderOpen())
             {
-                var area = new Rect(0, 0, view.ActualWidth, view.ActualHeight);
                 draw.DrawRectangle(Theme.Paper, null, area);
                 draw.DrawRectangle(new VisualBrush(view) { Viewbox = area, ViewboxUnits = BrushMappingMode.Absolute }, null, area);
             }
@@ -684,5 +687,32 @@ class Hub : Window
             using var file = File.Create(Path.Combine(target, name + ".png"));
             encoder.Save(file);
         }
+
+        Go("Hoy"); await Shot("hoy");
+        Go("Entregas");
+        Box("Qué entregas").Text = "Proyecto de ciencias"; Box("Fecha (").Text = "15 de enero";
+        await Shot("entregas1");
+        Press("Crear con pasos"); await Shot("entregas2");
+        Box("Pega aquí").Text = "Entregar informe de laboratorio el 12 de enero\nExamen parcial el viernes";
+        Press("Detectar fechas límite"); scroll.ScrollToEnd(); await Shot("fechas");
+        Go("Repaso"); Press("Repasar las de hoy"); await Shot("tarjeta1");
+        Press("Ver respuesta"); await Shot("tarjeta2");
+        Go("Escritura");
+        Box("Tu texto").Text = "La fotosíntesis es el proceso por el cual las plantas transforman la luz en energía. Ocurre en los cloroplastos y libera oxígeno.\n\nEste proceso es la base de casi toda la cadena alimenticia.";
+        await Shot("escritura");
+        Go("Citas");
+        Box("Autores").Text = "García Márquez, Gabriel"; Box("Año").Text = "1967"; Box("Título").Text = "Cien años de soledad"; Box("Editorial").Text = "Sudamericana";
+        Press("Crear cita"); scroll.ScrollToEnd(); await Shot("citas");
+        Go("Notas");
+        Box("Título").Text = "Clase de biología"; Box("Tus apuntes").Text = "- Repasar la fotosíntesis\n- Traer la guía firmada\n- El examen es el viernes";
+        await Shot("notas");
+        var demo = Path.Combine(Store.Folder, "Tareas");
+        Directory.CreateDirectory(demo);
+        foreach (var n in new[] { "ensayo final.docx", "guia 1.pdf", "laboratorio.docx" }) File.WriteAllText(Path.Combine(demo, n), "x");
+        folder = demo; Go("Archivos");
+        Box("Poner al inicio").Text = "Biología - "; All(body).OfType<CheckBox>().First().IsChecked = true;
+        foreach (var block in All(body).OfType<TextBlock>().Where(b => b.Text == demo)) block.Text = "Carpeta: Tareas";
+        Press("Ver cambios"); scroll.ScrollToEnd(); await Shot("archivos");
+        Go("Ajustes"); await Shot("ajustes");
     }
 }
