@@ -41,6 +41,13 @@ public partial class MainWindow
           mira eso, ¿cómo se resuelve? · captura
         OTROS
           buenos días · dime mis archivos · ponte morado · actualízate · salir
+        CHARLA Y DIVERSIÓN (sin internet)
+          hola · quién eres · chiste · adivinanza · dato curioso · motívame · juguemos · cara o cruz
+        UTILIDADES (sin internet)
+          agrega tarea ... · mis tareas · borra tarea 1 · batería · cuánto espacio tengo
+          crea una contraseña · inicia cronómetro · Ctrl+Alt+L esconde la mascota
+        COMUNIDAD
+          compartir lumi · sugerencia
         CONFIGURACIÓN
           conectar ia · privacidad · borrar permisos · no actualizar solo
         """;

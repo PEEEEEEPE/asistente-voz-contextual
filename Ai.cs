@@ -13,7 +13,7 @@ static class Ai
     public static string Context = ""; // ventana activa
 
     public static Task<string> Answer(string question) => Chat(
-        $"No puedes ver mensajes, correos ni apps del usuario: nunca afirmes lo que hay en ellos. Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}. {Context}", question);
+        $"Te llamas Lumi, una asistente amable. No repitas siempre las mismas frases. No puedes ver mensajes, correos ni apps del usuario: nunca afirmes lo que hay en ellos. Responde en español, claro y en máximo 3 frases. Si no sabes algo, dilo. Fecha y hora actual: {DateTime.Now:dd/MM/yyyy HH:mm}. {Context}", question);
 
     static readonly List<(string Role, string Text)> history = new();
     public static void Forget() => history.Clear();

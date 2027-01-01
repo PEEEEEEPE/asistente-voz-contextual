@@ -113,12 +113,14 @@ public partial class MainWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(handle).AddHook(Hook);
         // 3 = Ctrl + Alt, 0x20 = Espacio
+        RegisterHotKey(handle, 2, 3, 0x4C); // Ctrl + Alt + L
         if (!RegisterHotKey(handle, 1, 3, 0x20)) Print("El atajo Ctrl+Alt+Espacio ya lo usa otra app.");
     }
 
     IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
-        if (msg == 0x0312) // WM_HOTKEY
+        if (msg == 0x0312 && w.ToInt32() == 2) { ToggleMascot(); handled = true; }
+        else if (msg == 0x0312) // WM_HOTKEY
         {
             // En un juego no abre ventanas: solo escucha
             if (InGame) { if (!busy) { target = GetForegroundWindow(); _ = Listen(); } }
@@ -196,14 +198,6 @@ public partial class MainWindow : Window
             bubble.Face("enojado");
             return;
         }
-        if (said is "hola" or "gracias" or "muchas gracias" or "te quiero")
-        {
-            Voice.Speak(said == "hola" ? "Hola, ¿qué hacemos?" : "Con gusto");
-            if (VoiceOnly) Hide();
-            busy = false;
-            bubble.Face(said == "hola" ? "feliz" : "amor");
-            return;
-        }
         bubble.Thinking(true);
         try
         {
@@ -216,6 +210,7 @@ public partial class MainWindow : Window
             }
             else if (text.ToLower() == "ayuda") Print(UserHelp);
             else if (Setup(said)) { }
+            else if (Extra(text, said)) { }
             else if (text.ToLower().TrimEnd('.', '!') == "salir") Application.Current.Shutdown();
             else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
             {

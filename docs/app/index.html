@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; connect-src 'self' https://api.groq.com">
+<title>Lumi</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b1018">
+<style>body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0b1018;color:#fff;font:16px sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:12px;background:#171c25}header img{width:44px;height:44px;border-radius:12px}header b{flex:1}
+#m{flex:1;overflow:auto;padding:12px}p{white-space:pre-wrap;padding:10px 14px;border-radius:16px;background:#171c25;width:fit-content;max-width:85%}p.yo{margin-left:auto;background:#0a6c9c}
+footer{display:flex;gap:8px;padding:10px}input{flex:1;min-width:0;border:1px solid #2b3442;border-radius:22px;padding:12px;background:#171c25;color:#fff;font-size:16px}
+button{border:0;border-radius:22px;padding:12px 14px;background:#00e5f0;color:#000}</style>
+<header><img src="icon-192.png" alt=""><b>Lumi</b><button id="key" aria-label="Clave de IA">🔑</button></header><div id="m" aria-live="polite"></div>
+<footer><button id="mic" aria-label="Hablar" hidden>🎤</button><input id="q" aria-label="Mensaje" placeholder="Escríbele a Lumi…"><button id="send" aria-label="Enviar">➤</button></footer>
+<script src="lumi.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let voice = false;
+function say(text, me) {
+  const p = document.createElement("p"); p.textContent = text; if (me) p.className = "yo"; $("m").append(p); p.scrollIntoView();
+  if (!me && voice && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text); u.lang = "es"; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+}
+async function ask(text) {
+  const key = localStorage.getItem("clave");
+  if (!navigator.onLine) return "Estoy sin internet. Escribe \"ayuda\" para ver lo que puedo hacer así.";
+  if (!key) return "Para eso necesito la IA: toca 🔑 y pega tu clave de Groq.";
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: "Te llamas Lumi, una asistente amable. Responde en español, breve, y no repitas las mismas frases." }, { role: "user", content: text }] }) });
+  if (!r.ok) return r.status === 401 ? "La clave no sirve. Toca 🔑." : "La IA no respondió (error " + r.status + ").";
+  return (await r.json()).choices[0].message.content;
+}
+async function send() {
+  const text = $("q").value.trim(); if (!text) return;
+  $("q").value = ""; say(text, true);
+  const timer = text.match(/^(?:av[ií]same|recu[eé]rdame) en (\d+) minutos?$/i);
+  if (timer) { setTimeout(() => say("⏰ ¡Ya pasó el tiempo!"), timer[1] * 60000); return say("Te aviso. Deja la app abierta."); }
+  try { say(offline(text, localStorage) ?? await ask(text)); } catch (e) { say("No pude conectar."); }
+}
+$("send").onclick = () => { voice = false; send(); };
+$("q").onkeydown = e => { if (e.key === "Enter") { voice = false; send(); } };
+$("key").onclick = () => { const k = prompt("Pega tu clave de Groq. Se guarda solo en este teléfono. Déjalo vacío para borrarla."); if (k === null) return; k.trim() ? localStorage.setItem("clave", k.trim()) : localStorage.removeItem("clave"); say(k.trim() ? "Clave guardada." : "Clave borrada."); };
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Rec) { $("mic").hidden = false; $("mic").onclick = () => { const r = new Rec(); r.lang = "es"; r.onresult = e => { $("q").value = e.results[0][0].transcript; voice = true; send(); }; r.onerror = () => say("No te escuché. El micrófono necesita internet y permiso."); r.start(); }; }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+say(pick("inicio", ["¡Hola! Soy Lumi. Escribe \"ayuda\".", "¡Hey! Aquí Lumi. ¿Qué hacemos?"]));
+</script></html>

@@ -36,3 +36,6 @@ Un modelo local consume bastante RAM mientras está cargado.
 
 ## Actualizaciones
 Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Para desactivarlo: `no actualizar solo`.
+
+## Android
+Abre https://peeeeeepe.github.io/asistente-voz-contextual/app/ en Chrome y elige **Instalar app** (o *Agregar a pantalla principal*). Abre sin internet; la IA necesita conexión y tu clave de Groq.
