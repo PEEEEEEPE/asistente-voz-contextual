@@ -29,17 +29,50 @@ public partial class MainWindow
     };
 
     const string UserHelp = """
-        APPS Y PESTAÑAS
-          abre spotify · cierra la pestaña de youtube · cierra esto
-        TEXTO
-          copia esto y pégalo en word · léeme esto · responde
-        MENSAJES
-          léeme mis correos · qué hay en whatsapp
-        ESTUDIO
-          modo estudio · examen · resume esto · avísame en 10 minutos
-        PANTALLA
-          mira eso, ¿cómo se resuelve? · captura
-        OTROS
-          buenos días · dime mis archivos · ponte morado · actualízate · salir
+        ESTUDIO (selecciona un texto y di)
+          •  resume esto
+          •  explica esto
+          •  léeme esto
+          •  examen
+          •  anota esto
+          •  mis apuntes
+
+        ESCRITURA
+          •  corrige esto
+          •  mejora esto
+          •  traduce esto al inglés
+          •  cuenta las palabras
+
+        NOTAS (sin internet)
+          •  promedio de 8 9 7.5
+          •  llevo 6.5 en el 60% y quiero 7
+
+        ORGANIZACIÓN
+          •  agrega tarea ...
+          •  mis tareas
+          •  borra tarea 1
+          •  avísame en 10 minutos
+          •  qué me toca hoy
+          •  modo estudio
+
+        CORREO Y APPS
+          •  léeme mis correos
+          •  qué hay en whatsapp
+          •  abre word
+          •  mira eso, ¿cómo se resuelve?
+
+        PANEL COMPLETO
+          •  panel
+          •  deshacer
+
+        CONFIGURACIÓN
+          •  conectar ia
+          •  privacidad
+          •  borrar permisos
+          •  actualízate
+          •  salir
+          •  Ctrl+Alt+L esconde la mascota
+          •  compartir lumi
+          •  sugerencia
         """;
 }

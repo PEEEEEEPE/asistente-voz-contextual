@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace AsistentePC;
@@ -20,11 +21,16 @@ static class Update
         var mine = Assembly.GetExecutingAssembly().GetName().Version!.Build;
         if (int.Parse(tag.TrimStart('v')) <= mine) return "Ya tienes la última versión.";
 
-        var url = json.RootElement.GetProperty("assets").EnumerateArray()
-            .First(a => a.GetProperty("name").GetString() == "AsistentePC.exe")
-            .GetProperty("browser_download_url").GetString()!;
+        var asset = json.RootElement.GetProperty("assets").EnumerateArray()
+            .First(a => a.GetProperty("name").GetString() == "AsistentePC.exe");
+        var url = asset.GetProperty("browser_download_url").GetString()!;
+        var bytes = await http.GetByteArrayAsync(url);
+        // La huella que publica GitHub debe coincidir: si no, no se instala
+        var expected = asset.TryGetProperty("digest", out var digest) ? digest.GetString() : null;
+        if (!string.Equals(expected, "sha256:" + Convert.ToHexString(SHA256.HashData(bytes)), StringComparison.OrdinalIgnoreCase))
+            return "La descarga no pasó la verificación. No se instaló.";
         var exe = Environment.ProcessPath!;
-        await File.WriteAllBytesAsync(exe + ".new", await http.GetByteArrayAsync(url));
+        await File.WriteAllBytesAsync(exe + ".new", bytes);
         File.Move(exe, exe + ".old", true); // Windows permite renombrar un .exe abierto
         File.Move(exe + ".new", exe);
         Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });

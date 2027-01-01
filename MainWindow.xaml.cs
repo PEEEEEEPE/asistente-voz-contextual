@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     async Task Listen()
     {
         if (busy) return;
-        if (Environment.GetEnvironmentVariable("AI_KEY") == null) { await Dictate(); return; }
+        if (Environment.GetEnvironmentVariable("AI_KEY") == null || !Keys.IsGroq) { await Dictate(); return; }
         if (Mic.Recording) { await FinishRecording(); return; }
         try { Mic.Start(() => _ = FinishRecording()); } catch (Exception ex) { ShowPanel(); Print(ex.Message); return; }
         bubble.Face("escucha");
@@ -75,6 +75,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Keys.Load();
         InitializeComponent();
         Protect();
         Update.CleanOld();
@@ -87,7 +88,7 @@ public partial class MainWindow : Window
         Input.TextChanged += (_, _) => { pause.Stop(); if (listening) pause.Start(); };
         Input.PreviewKeyDown += (_, _) => { listening = false; pause.Stop(); }; // si tecleas, espera tu Enter
         pause.Tick += async (_, _) => { pause.Stop(); listening = false; await Submit(); };
-        Print("Listo. Escribe \"ayuda\" para ver los comandos.");
+        Print("Listo. Escribe \"ayuda\" para ver los comandos.\nPara activar la IA: copia tu clave de Groq y escribe \"conectar ia\".");
         bubble = new Bubble(() => fan.Toggle(bubble.Left + 44, bubble.Top + 44), () =>
         {
             Mic.Cancel(); listening = false; pause.Stop(); pending = null; Input.Clear();
@@ -97,12 +98,26 @@ public partial class MainWindow : Window
             ("\uE720", "VOZ", () => Open(GetForegroundWindow())),
             ("\uE8BD", "CHAT", () => { Open(GetForegroundWindow(), false); }),
             ("\uE713", "RUTINAS", EditRoutines),
-            ("\uE7BE", "ESTUDIO", ToggleStudyPanel));
+            ("\uE7BE", "PANEL", OpenHub));
         bubble.Moved = () => fan.Hide();
         // La mascota solo juega cuando no la estás usando
-        bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame;
+        bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame && !Theme.Calm;
+        IsVisibleChanged += (_, _) => { if (IsVisible) Theme.Rise((UIElement)Content, 0, 18); };
         // Arranca escondido: solo se ve la burbuja
-        Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); };
+        Loaded += async (_, _) =>
+        {
+            var args = Environment.GetCommandLineArgs();
+            int shots = Array.IndexOf(args, "--capturas");
+            if (shots >= 0 && shots + 1 < args.Length)
+            {
+                Hide();
+                try { Hub.Demo(); await new Hub(_ => { }).Capture(args[shots + 1]); }
+                catch (Exception ex) { System.IO.Directory.CreateDirectory(args[shots + 1]); System.IO.File.WriteAllText(System.IO.Path.Combine(args[shots + 1], "error.txt"), ex.ToString()); }
+                Application.Current.Shutdown();
+                return;
+            }
+            bubble.Show(); Hide(); StartGameWatch(); StartAutoUpdate(); WatchDeadlines();
+        };
         Closed += (_, _) => Application.Current.Shutdown();
     }
 
@@ -112,12 +127,14 @@ public partial class MainWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(handle).AddHook(Hook);
         // 3 = Ctrl + Alt, 0x20 = Espacio
+        RegisterHotKey(handle, 2, 3, 0x4C); // Ctrl + Alt + L
         if (!RegisterHotKey(handle, 1, 3, 0x20)) Print("El atajo Ctrl+Alt+Espacio ya lo usa otra app.");
     }
 
     IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
-        if (msg == 0x0312) // WM_HOTKEY
+        if (msg == 0x0312 && w.ToInt32() == 2) { ToggleMascot(); handled = true; }
+        else if (msg == 0x0312) // WM_HOTKEY
         {
             // En un juego no abre ventanas: solo escucha
             if (InGame) { if (!busy) { target = GetForegroundWindow(); _ = Listen(); } }
@@ -158,7 +175,8 @@ public partial class MainWindow : Window
     }
 
     void Say(string text) { Print(text); Voice.Speak(text); }
-    void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }
+    // Una línea en blanco separa cada mensaje
+    void Print(string text) { Log.AppendText((Log.Text.Length > 0 ? "\n" : "") + text + "\n"); Log.ScrollToEnd(); }
     void Drag(object s, MouseButtonEventArgs e) => DragMove();
     void CloseApp(object s, RoutedEventArgs e) => Hide(); // queda el cuadrito
     void MinimizeApp(object s, RoutedEventArgs e) => Hide();
@@ -195,14 +213,6 @@ public partial class MainWindow : Window
             bubble.Face("enojado");
             return;
         }
-        if (said is "hola" or "gracias" or "muchas gracias" or "te quiero")
-        {
-            Voice.Speak(said == "hola" ? "Hola, ¿qué hacemos?" : "Con gusto");
-            if (VoiceOnly) Hide();
-            busy = false;
-            bubble.Face(said == "hola" ? "feliz" : "amor");
-            return;
-        }
         bubble.Thinking(true);
         try
         {
@@ -214,6 +224,8 @@ public partial class MainWindow : Window
                 else Print("Plan cancelado.");
             }
             else if (text.ToLower() == "ayuda") Print(UserHelp);
+            else if (Setup(said)) { }
+            else if (Extra(text, said)) { }
             else if (text.ToLower().TrimEnd('.', '!') == "salir") Application.Current.Shutdown();
             else if (text.ToLower().TrimEnd('.', '!') is "iniciar con windows" or "no iniciar con windows")
             {
@@ -293,8 +305,9 @@ public partial class MainWindow : Window
     }
 
     static bool IsSafe(string command) =>
+        (command.StartsWith("abrir ", StringComparison.OrdinalIgnoreCase) && Actions.IsKnown(command[6..].Trim())) ||
         System.Text.RegularExpressions.Regex.IsMatch(command,
-            "^(abrir [^\\\\/:]+$|ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca|ponte )",
+            "^(ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     async Task Execute(List<string> plan)

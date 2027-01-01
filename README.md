@@ -27,3 +27,15 @@ Con [Ollama](https://ollama.com) instalado y un modelo descargado:
 Reinicia la terminal y la app, y escribe `ia abre la calculadora`. La app muestra el plan y pide confirmación.
 Para usar otra API compatible con OpenAI, define también `AI_URL` y `AI_KEY`. Nunca subas tu clave a GitHub.
 Un modelo local consume bastante RAM mientras está cargado.
+
+## Privacidad
+- Tu voz se envía a Groq solo si conectas la IA. Antes de enviar tu pantalla o tus mensajes, la app pide permiso.
+- Las preguntas a la IA incluyen el título de la ventana activa.
+- "pásate a mi teléfono" usa ntfy.sh.
+- La clave se guarda cifrada en tu usuario de Windows (`conectar ia` / `desconectar ia`).
+
+## Actualizaciones
+Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Para desactivarlo: `no actualizar solo`.
+
+## Android
+Abre https://peeeeeepe.github.io/asistente-voz-contextual/app/ en Chrome y elige **Instalar app** (o *Agregar a pantalla principal*). Abre sin internet; la IA necesita conexión y tu clave de Groq.
