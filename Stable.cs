@@ -30,21 +30,49 @@ public partial class MainWindow
 
     const string UserHelp = """
         ESTUDIO (selecciona un texto y di)
-          resume esto · explica esto · léeme esto · examen · anota esto · mis apuntes
+          •  resume esto
+          •  explica esto
+          •  léeme esto
+          •  examen
+          •  anota esto
+          •  mis apuntes
+
         ESCRITURA
-          corrige esto · mejora esto · traduce esto al inglés · cuenta las palabras
+          •  corrige esto
+          •  mejora esto
+          •  traduce esto al inglés
+          •  cuenta las palabras
+
         NOTAS (sin internet)
-          promedio de 8 9 7.5 · llevo 6.5 en el 60% y quiero 7
+          •  promedio de 8 9 7.5
+          •  llevo 6.5 en el 60% y quiero 7
+
         ORGANIZACIÓN
-          agrega tarea ... · mis tareas · borra tarea 1 · avísame en 10 minutos
-          recuérdame entregar en 2 horas · qué me toca hoy · modo estudio
+          •  agrega tarea ...
+          •  mis tareas
+          •  borra tarea 1
+          •  avísame en 10 minutos
+          •  qué me toca hoy
+          •  modo estudio
+
         CORREO Y APPS
-          léeme mis correos · qué hay en whatsapp · responde
-          abre word · copia esto y pégalo en word · mira eso, ¿cómo se resuelve?
+          •  léeme mis correos
+          •  qué hay en whatsapp
+          •  abre word
+          •  mira eso, ¿cómo se resuelve?
+
         PANEL COMPLETO
-          panel · deshacer
+          •  panel
+          •  deshacer
+
         CONFIGURACIÓN
-          conectar ia · privacidad · borrar permisos · actualízate · salir
-          Ctrl+Alt+L esconde la mascota · compartir lumi · sugerencia
+          •  conectar ia
+          •  privacidad
+          •  borrar permisos
+          •  actualízate
+          •  salir
+          •  Ctrl+Alt+L esconde la mascota
+          •  compartir lumi
+          •  sugerencia
         """;
 }

@@ -42,7 +42,7 @@ class Hub : Window
         Title = "Lumi"; Width = 1020; Height = 680; MinWidth = 760; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Theme.Paper; Foreground = Theme.Ink;
-        FontFamily = new FontFamily("Segoe UI"); FontSize = 14;
+        FontFamily = new FontFamily("Segoe UI"); FontSize = 15;
         UseLayoutRounding = true;
         Resources = Theme.Styles();
 
@@ -53,7 +53,7 @@ class Hub : Window
             var line = new StackPanel { Orientation = Orientation.Horizontal };
             line.Children.Add(new TextBlock { Text = icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, VerticalAlignment = VerticalAlignment.Center, Foreground = Theme.Soft });
             line.Children.Add(new TextBlock { Text = name });
-            var item = new Button { Content = line, Height = 38, Margin = new Thickness(10, 1, 10, 1), Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Left };
+            var item = new Button { Content = line, Height = 38, Margin = new Thickness(10, 1, 10, 1), FontSize = 14, Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Left };
             item.Click += (_, _) => Go(name);
             menu.Children.Add(item);
         }
@@ -113,23 +113,23 @@ class Hub : Window
     void Heading(string title, string note)
     {
         body.Children.Add(new TextBlock { Text = title, FontFamily = new FontFamily("Georgia"), FontSize = 32, TextWrapping = TextWrapping.Wrap });
-        body.Children.Add(new TextBlock { Text = note, Foreground = Theme.Soft, Margin = new Thickness(0, 4, 0, 18), TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(new TextBlock { Text = note, Foreground = Theme.Soft, Margin = new Thickness(0, 10, 0, 26), LineHeight = 23, TextWrapping = TextWrapping.Wrap });
     }
     void Section(string title)
     {
-        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 16, 0, 10), Padding = new Thickness(0, 0, 0, 5),
-            Child = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 15 } });
+        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 34, 0, 18), Padding = new Thickness(0, 0, 0, 10),
+            Child = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 17 } });
     }
     TextBlock Note(string text, Brush? color = null)
     {
-        var block = new TextBlock { Text = text, Foreground = color ?? Theme.Soft, Margin = new Thickness(0, 2, 0, 8), TextWrapping = TextWrapping.Wrap };
+        var block = new TextBlock { Text = text, Foreground = color ?? Theme.Soft, Margin = new Thickness(0, 4, 0, 14), LineHeight = 23, TextWrapping = TextWrapping.Wrap };
         body.Children.Add(block);
         return block;
     }
     static TextBox Field(string hint, double width = double.NaN, int lines = 1) => new()
     {
         Tag = hint, Width = width, ToolTip = hint, AcceptsReturn = lines > 1, TextWrapping = lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap,
-        MinHeight = lines > 1 ? lines * 22 : 0, MaxHeight = lines > 1 ? 300 : 40, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
+        MinHeight = lines > 1 ? lines * 22 : 0, MaxHeight = lines > 1 ? 300 : 46, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
     };
     TextBox Add(TextBox box) { body.Children.Add(box); return box; }
     WrapPanel Row(params UIElement[] items)
@@ -166,11 +166,11 @@ class Hub : Window
         foreach (var a in actions) { a.Margin = new Thickness(6, 0, 0, 0); buttons.Children.Add(a); }
         DockPanel.SetDock(buttons, Dock.Right);
         dock.Children.Add(buttons);
-        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 24, VerticalAlignment = VerticalAlignment.Center };
         text.Inlines.Add(new Run(title));
-        if (note.Length > 0) { text.Inlines.Add(new LineBreak()); text.Inlines.Add(new Run(note) { Foreground = Theme.Soft, FontSize = 12 }); }
+        if (note.Length > 0) { text.Inlines.Add(new LineBreak()); text.Inlines.Add(new Run(note) { Foreground = Theme.Soft, FontSize = 13 }); }
         dock.Children.Add(text);
-        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 8, 0, 8), Child = dock });
+        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 15, 0, 15), Child = dock });
     }
 
     // ---------- IA y archivos ----------
@@ -630,7 +630,14 @@ class Hub : Window
         Section("Inteligencia artificial");
         Note(Environment.GetEnvironmentVariable("AI_MODEL") == null ? "Sin conectar. Crea una clave gratis en console.groq.com y cópiala." : "Conectada.");
         Row(Btn("Conectar con la clave copiada", () => { Keys.Connect(); Draw(); }, true), Btn("Desconectar", () => { Keys.Disconnect(); Draw(); }), Btn("Borrar permisos", Privacy.Forget));
-        Note(Privacy.Summary.Trim());
+        if (Environment.GetEnvironmentVariable("AI_MODEL") == null)
+        {
+            Section("Cómo conseguir tu clave de Groq");
+            foreach (var step in Keys.Steps) Note(step, Theme.Ink);
+            Row(Btn("Abrir la página de Groq", () => Process.Start(new ProcessStartInfo("https://console.groq.com/keys") { UseShellExecute = true })));
+        }
+        Section("Privacidad");
+        foreach (var line in Privacy.Summary.Trim().Split('\n').Skip(1)) Note(line.Trim());
         Note("Antes de enviar texto a la IA, Lumi tapa claves, tarjetas y teléfonos que reconoce. No reconoce todo y no aplica a fotos de pantalla.");
         Section("Atajos");
         Note("Ctrl + Alt + Espacio: hablarle\nCtrl + Alt + L: ocultar o mostrar la mascota\nEsc: cerrar la barra");

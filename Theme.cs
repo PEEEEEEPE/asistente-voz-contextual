@@ -17,8 +17,8 @@ static class Theme
         <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
           <Style TargetType="Button">
             <Setter Property="Background" Value="#FFFDF9"/><Setter Property="Foreground" Value="#23211E"/>
-            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="14,7"/>
-            <Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="16,9"/>
+            <Setter Property="Margin" Value="0,0,12,12"/><Setter Property="Cursor" Value="Hand"/>
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="Template"><Setter.Value>
               <ControlTemplate TargetType="Button">
@@ -41,8 +41,8 @@ static class Theme
           </Style>
           <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="#23211E"/><Setter Property="Background" Value="#FFFDF9"/>
-            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="10,7"/>
-            <Setter Property="Margin" Value="0,0,8,8"/><Setter Property="CaretBrush" Value="#1D5C7A"/>
+            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Margin" Value="0,0,12,16"/><Setter Property="CaretBrush" Value="#1D5C7A"/>
             <Setter Property="Template"><Setter.Value>
               <ControlTemplate TargetType="TextBox">
                 <Border x:Name="B" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
@@ -58,7 +58,7 @@ static class Theme
               </ControlTemplate>
             </Setter.Value></Setter>
           </Style>
-          <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#23211E"/><Setter Property="Margin" Value="0,3,12,3"/></Style>
+          <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#23211E"/><Setter Property="Margin" Value="0,8,12,8"/></Style>
         </ResourceDictionary>
         """);
 

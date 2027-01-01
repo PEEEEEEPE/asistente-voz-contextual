@@ -9,6 +9,15 @@ namespace AsistentePC;
 static class Keys
 {
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AsistentePC");
+    public static readonly string[] Steps =
+    {
+        "1.  Entra a console.groq.com/keys e inicia sesión con Google, GitHub o tu correo.",
+        "2.  Pulsa \"Create API Key\" y ponle un nombre, por ejemplo Lumi.",
+        "3.  Copia la clave (empieza con gsk_). Solo se muestra una vez.",
+        "4.  Con la clave copiada, pulsa \"Conectar\" en Ajustes o escribe \"conectar ia\".",
+        "No la compartas ni la publiques: es tuya."
+    };
+
     static string Saved => Path.Combine(Folder, "clave.dat");
     const string Groq = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -29,7 +38,7 @@ static class Keys
     {
         var key = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
         if (!key.StartsWith("gsk_") || key.Any(char.IsWhiteSpace))
-            throw new InvalidOperationException("Crea una clave gratis en console.groq.com, cópiala y di: conectar ia");
+            throw new InvalidOperationException("Primero copia tu clave de Groq:\n\n" + string.Join("\n\n", Steps));
         Directory.CreateDirectory(Folder);
         File.WriteAllBytes(Saved, ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
         Clipboard.Clear();

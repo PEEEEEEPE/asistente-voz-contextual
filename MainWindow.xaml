@@ -73,7 +73,7 @@
         </TextBlock>
       </Grid>
 
-      <TextBox x:Name="Log" Margin="0,0,0,10" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+      <TextBox x:Name="Log" Margin="0,0,0,12" Block.LineHeight="25" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
         Background="Transparent" Foreground="#23211E" BorderThickness="0" Padding="2" FontSize="14"/>
     </DockPanel>
   </Border>

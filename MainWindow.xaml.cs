@@ -175,7 +175,8 @@ public partial class MainWindow : Window
     }
 
     void Say(string text) { Print(text); Voice.Speak(text); }
-    void Print(string text) { Log.AppendText(text + "\n"); Log.ScrollToEnd(); }
+    // Una línea en blanco separa cada mensaje
+    void Print(string text) { Log.AppendText((Log.Text.Length > 0 ? "\n" : "") + text + "\n"); Log.ScrollToEnd(); }
     void Drag(object s, MouseButtonEventArgs e) => DragMove();
     void CloseApp(object s, RoutedEventArgs e) => Hide(); // queda el cuadrito
     void MinimizeApp(object s, RoutedEventArgs e) => Hide();
