@@ -265,7 +265,7 @@ class Hub : Window
     {
         Heading("Entregas", "Pon qué entregas y para cuándo. Lumi lo divide en pasos con un día para cada uno y te avisa antes de que venza.");
         var title = Field("Qué entregas (ej. Ensayo de historia)", 330);
-        var when = Field("Para cuándo (viernes, 15 de enero, 20/01)", 270);
+        var when = Field("Fecha (viernes, 15 de enero)", 270);
         (string, DateTime) Values()
         {
             if (title.Text.Trim().Length == 0) throw new InvalidOperationException("Escribe qué vas a entregar.");
@@ -637,6 +637,22 @@ class Hub : Window
         Row(Btn("Iniciar con Windows", () => Comfort.StartWithWindows(true)), Btn("No iniciar con Windows", () => Comfort.StartWithWindows(false)));
     }
 
+    // Datos de ejemplo, en una carpeta aparte, solo para las fotos
+    public static void Demo()
+    {
+        Store.Folder = Lumi.Folder = Path.Combine(Path.GetTempPath(), "lumi-demo-" + Guid.NewGuid().ToString("N"));
+        var today = DateTime.Today;
+        Store.Save("entregas", new List<Deliverable>
+        {
+            new() { Title = "Ensayo de historia", Due = today.AddDays(6), Steps = Planner.Split(Planner.Default, today, today.AddDays(6)) },
+            new() { Title = "Informe de ventas", Due = today.AddDays(2), Steps = Planner.Split(new[] { "Juntar cifras", "Redactar", "Enviar" }, today, today.AddDays(2)) }
+        });
+        Store.Save("tarjetas", Planner.Cards("Capital de El Salvador | San Salvador\nFórmula del agua | H2O"));
+        Lumi.SaveTasks(new() { "Enviar el informe al profesor", "Imprimir la guía" });
+        var data = Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes("ejemplo"), null, DataProtectionScope.CurrentUser));
+        Store.Save("notas", new List<Note> { new() { Title = "Reunión del grupo", Data = data, When = DateTime.Now } });
+    }
+
     // Fotos de cada página para revisar el diseño (solo se usa al compilar)
     public async Task Capture(string target)
     {
@@ -653,7 +669,7 @@ class Hub : Window
             {
                 var area = new Rect(0, 0, view.ActualWidth, view.ActualHeight);
                 draw.DrawRectangle(Theme.Paper, null, area);
-                draw.DrawRectangle(new VisualBrush(view), null, area);
+                draw.DrawRectangle(new VisualBrush(view) { Viewbox = area, ViewboxUnits = BrushMappingMode.Absolute }, null, area);
             }
             picture.Render(canvas);
             var encoder = new PngBitmapEncoder();
