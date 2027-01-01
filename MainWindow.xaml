@@ -7,7 +7,7 @@
     <Style x:Key="Round" TargetType="Button">
       <Setter Property="Width" Value="30"/>
       <Setter Property="Height" Value="30"/>
-      <Setter Property="Foreground" Value="#8B95A7"/>
+      <Setter Property="Foreground" Value="#6F695F"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -17,8 +17,8 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Back" Property="Background" Value="#232B38"/>
-                <Setter Property="Foreground" Value="White"/>
+                <Setter TargetName="Back" Property="Background" Value="#E4DED3"/>
+                <Setter Property="Foreground" Value="#23211E"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -27,7 +27,7 @@
     </Style>
   </Window.Resources>
 
-  <Border CornerRadius="20" Background="#F20E1117" BorderBrush="#2B3442" BorderThickness="1" Padding="16,12,16,10">
+  <Border CornerRadius="12" Background="#FBF7F4EE" BorderBrush="#CFC7B9" BorderThickness="1" Padding="16,12,16,10">
     <DockPanel>
       <DockPanel DockPanel.Dock="Top" Background="Transparent" MouseLeftButtonDown="Drag" Margin="0,0,0,8">
         <Button DockPanel.Dock="Right" Content="✕" Click="CloseApp" Style="{StaticResource Round}"/>
@@ -39,27 +39,27 @@
             <Rectangle Width="6" Height="9" RadiusX="3" RadiusY="3" Fill="#00F0FF" Margin="2,0"/>
           </StackPanel>
         </Border>
-        <TextBlock Text="Lumi" FontSize="17" FontWeight="SemiBold" Foreground="White" Margin="10,0" VerticalAlignment="Center"/>
+        <TextBlock Text="Lumi" FontSize="17" FontWeight="SemiBold" Foreground="#23211E" FontFamily="Georgia" Margin="10,0" VerticalAlignment="Center"/>
       </DockPanel>
 
-      <TextBlock DockPanel.Dock="Bottom" Text="Enter para enviar · Esc para cerrar" Foreground="#667085" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+      <TextBlock DockPanel.Dock="Bottom" Text="Enter para enviar · Esc para cerrar" Foreground="#8A8378" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
 
       <Grid DockPanel.Dock="Bottom">
-        <TextBox x:Name="Input" FontSize="15" KeyDown="InputKey" Foreground="White" CaretBrush="#00F0FF">
+        <TextBox x:Name="Input" FontSize="15" KeyDown="InputKey" Foreground="#23211E" CaretBrush="#1D5C7A">
           <TextBox.Template>
             <ControlTemplate TargetType="TextBox">
-              <Border x:Name="Back" CornerRadius="21" Background="#171C25" BorderBrush="#2B3442" BorderThickness="1" Padding="14,9">
+              <Border x:Name="Back" CornerRadius="8" Background="#FFFDF9" BorderBrush="#CFC7B9" BorderThickness="1" Padding="14,9">
                 <ScrollViewer x:Name="PART_ContentHost"/>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                  <Setter TargetName="Back" Property="BorderBrush" Value="#00F0FF"/>
+                  <Setter TargetName="Back" Property="BorderBrush" Value="#1D5C7A"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </TextBox.Template>
         </TextBox>
-        <TextBlock Text="Escribe o dime qué hacer…" Foreground="#667085" FontSize="15" Margin="18,0" VerticalAlignment="Center" IsHitTestVisible="False">
+        <TextBlock Text="Escribe o dime qué hacer…" Foreground="#8A8378" FontSize="15" Margin="18,0" VerticalAlignment="Center" IsHitTestVisible="False">
           <TextBlock.Style>
             <Style TargetType="TextBlock">
               <Setter Property="Visibility" Value="Collapsed"/>
@@ -74,7 +74,7 @@
       </Grid>
 
       <TextBox x:Name="Log" Margin="0,0,0,10" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-        Background="Transparent" Foreground="#D5DCE8" BorderThickness="0" Padding="2" FontSize="14"/>
+        Background="Transparent" Foreground="#23211E" BorderThickness="0" Padding="2" FontSize="14"/>
     </DockPanel>
   </Border>
 </Window>

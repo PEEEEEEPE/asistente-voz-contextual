@@ -17,6 +17,12 @@ public partial class MainWindow
                     Process.Start(new ProcessStartInfo("https://github.com/PEEEEEEPE/asistente-voz-contextual/issues/new") { UseShellExecute = true });
                     answer = "Cuéntanos tu idea en la página que abrí.";
                     break;
+                case "panel" or "abre el panel" or "abrir panel" or "abre lumi":
+                    OpenHub();
+                    return true;
+                case "deshacer" or "deshaz":
+                    answer = Undo.Last();
+                    break;
                 case "compartir lumi":
                     Clipboard.SetText("Prueba a Lumi, un asistente para Windows: https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/latest");
                     answer = "Copié el enlace. Pégalo donde quieras compartirme.";
@@ -43,7 +49,7 @@ public partial class MainWindow
     void ToggleMascot()
     {
         if (InGame) return;
-        if (bubble.IsVisible) { Mic.Cancel(); fan.Hide(); studyPanel?.Hide(); Hide(); bubble.Hide(); }
+        if (bubble.IsVisible) { Mic.Cancel(); fan.Hide(); hub?.Hide(); Hide(); bubble.Hide(); }
         else bubble.Show();
     }
 }

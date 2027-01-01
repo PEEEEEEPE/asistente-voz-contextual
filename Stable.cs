@@ -41,6 +41,8 @@ public partial class MainWindow
         CORREO Y APPS
           léeme mis correos · qué hay en whatsapp · responde
           abre word · copia esto y pégalo en word · mira eso, ¿cómo se resuelve?
+        PANEL COMPLETO
+          panel · deshacer
         CONFIGURACIÓN
           conectar ia · privacidad · borrar permisos · actualízate · salir
           Ctrl+Alt+L esconde la mascota · compartir lumi · sugerencia

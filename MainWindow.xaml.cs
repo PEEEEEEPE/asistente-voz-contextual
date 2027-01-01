@@ -98,12 +98,25 @@ public partial class MainWindow : Window
             ("\uE720", "VOZ", () => Open(GetForegroundWindow())),
             ("\uE8BD", "CHAT", () => { Open(GetForegroundWindow(), false); }),
             ("\uE713", "RUTINAS", EditRoutines),
-            ("\uE7BE", "ESTUDIO", ToggleStudyPanel));
+            ("\uE7BE", "PANEL", OpenHub));
         bubble.Moved = () => fan.Hide();
         // La mascota solo juega cuando no la estás usando
-        bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame;
+        bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame && !Theme.Calm;
+        IsVisibleChanged += (_, _) => { if (IsVisible) Theme.Rise((UIElement)Content, 0, 18); };
         // Arranca escondido: solo se ve la burbuja
-        Loaded += (_, _) => { bubble.Show(); Hide(); StartGameWatch(); StartAutoUpdate(); };
+        Loaded += async (_, _) =>
+        {
+            var args = Environment.GetCommandLineArgs();
+            int shots = Array.IndexOf(args, "--capturas");
+            if (shots >= 0 && shots + 1 < args.Length)
+            {
+                Hide();
+                await new Hub(_ => { }).Capture(args[shots + 1]);
+                Application.Current.Shutdown();
+                return;
+            }
+            bubble.Show(); Hide(); StartGameWatch(); StartAutoUpdate(); WatchDeadlines();
+        };
         Closed += (_, _) => Application.Current.Shutdown();
     }
 

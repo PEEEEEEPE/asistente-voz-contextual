@@ -91,7 +91,13 @@ static class Lumi
         return goal <= 10 && need > 10 ? text + " En escala de 10 ya no alcanza." : text;
     }
 
-    static List<string> Tasks()
+    public static void SaveTasks(List<string> tasks)
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllLines(Path.Combine(Folder, "tareas.txt"), tasks);
+    }
+
+    public static List<string> Tasks()
     {
         var file = Path.Combine(Folder, "tareas.txt");
         return File.Exists(file) ? File.ReadAllLines(file).ToList() : new();

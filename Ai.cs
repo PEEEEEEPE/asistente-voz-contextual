@@ -29,6 +29,7 @@ static class Ai
         return answer;
     }
 
+    const string Backup = "openai/gpt-oss-20b";
     static readonly Dictionary<string, string> cache = new(StringComparer.OrdinalIgnoreCase);
 
     public static async Task<string> Send(string instructions, string request)
@@ -42,25 +43,35 @@ static class Ai
             ?? throw new InvalidOperationException("IA apagada. Define AI_MODEL (ver README).");
         var url = Environment.GetEnvironmentVariable("AI_URL") ?? (Environment.GetEnvironmentVariable("AI_KEY") != null
             ? "https://api.groq.com/openai/v1/chat/completions" : "http://localhost:11434/v1/chat/completions");
-        using var message = new HttpRequestMessage(HttpMethod.Post, url)
+        var (safe, hidden) = Redact.Hide(instructions + "\u0001" + request);
+        var halves = safe.Split('\u0001', 2);
+        var models = url.StartsWith("https://api.groq.com/") && model != Backup ? new[] { model, Backup } : new[] { model };
+        string reply = "";
+        foreach (var name in models)
         {
-            Content = JsonContent.Create(new
+            using var message = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                model,
-                messages = new[]
+                Content = JsonContent.Create(new
                 {
-                    new { role = "system", content = instructions },
-                    new { role = "user", content = request }
-                }
-            }, options: new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull })
-        };
-        var key = Environment.GetEnvironmentVariable("AI_KEY");
-        if (key != null) message.Headers.Authorization = new("Bearer", key);
+                    model = name,
+                    messages = new[]
+                    {
+                        new { role = "system", content = halves[0] },
+                        new { role = "user", content = halves[1] }
+                    }
+                }, options: new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull })
+            };
+            var key = Environment.GetEnvironmentVariable("AI_KEY");
+            if (key != null) message.Headers.Authorization = new("Bearer", key);
 
-        using var response = await Http.SendAsync(message);
-        response.EnsureSuccessStatusCode();
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var reply = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+            using var response = await Http.SendAsync(message);
+            if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests && name != models[^1]) continue;
+            response.EnsureSuccessStatusCode();
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            reply = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+            break;
+        }
+        reply = Redact.Restore(reply, hidden);
         if (cache.Count > 50) cache.Clear();
         if (!timely) cache[id] = reply;
         return reply;

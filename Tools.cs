@@ -10,18 +10,41 @@ public partial class MainWindow
 {
     readonly DispatcherTimer pomodoro = new();
     bool resting, exam;
-    StudyPanel? studyPanel;
+    Hub? hub;
 
-    void ToggleStudyPanel()
+    // La ventana grande. Sus botones de voz y examen usan las mismas órdenes que el chat
+    void OpenHub()
     {
-        studyPanel ??= new StudyPanel(async command =>
+        hub ??= new Hub(async command =>
         {
-            var current = GetForegroundWindow();
-            if (current != new System.Windows.Interop.WindowInteropHelper(this).Handle) target = current;
             Input.Text = command;
             await Submit();
         });
-        if (studyPanel.IsVisible) studyPanel.Hide(); else studyPanel.Show();
+        hub.Show();
+        hub.WindowState = WindowState.Normal;
+        hub.Activate();
+    }
+
+    // Avisa de entregas cercanas y pasos de hoy, una vez al día cada una
+    void WatchDeadlines()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(40) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromMinutes(30);
+            if (busy || InGame) return;
+            var all = Store.Load<Deliverable>("entregas");
+            var today = DateTime.Today.ToString("yyyy-MM-dd");
+            var urgent = all.FirstOrDefault(d => d.Reminded != today && (d.Steps.Count == 0 || d.Steps.Any(s => !s.Done))
+                && d.Due >= DateTime.Today && (d.Due <= DateTime.Today.AddDays(2) || d.Steps.Any(s => !s.Done && s.Day == DateTime.Today)));
+            if (urgent == null) return;
+            urgent.Reminded = today;
+            Store.Save("entregas", all);
+            var step = urgent.Steps.FirstOrDefault(s => !s.Done);
+            bubble.Face("sorpresa");
+            Tell($"{urgent.Title}: vence el {urgent.Due:dd/MM}." + (step != null ? " Hoy toca: " + step.Text : ""));
+        };
+        timer.Start();
     }
 
     void Tell(string text) { ShowPanel(); Print(text); Voice.Speak(text); }
@@ -120,6 +143,7 @@ public partial class MainWindow
                 Tell(list);
                 return true;
             }
+            if (MessageBox.Show($"¿Leo tus mensajes de {app}?", "Lumi", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return true;
             var back = GetForegroundWindow();
             await Run(new()); // vuelve a tu ventana y se quita de en medio
             back = GetForegroundWindow();
