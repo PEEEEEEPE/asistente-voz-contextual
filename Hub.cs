@@ -129,7 +129,7 @@ class Hub : Window
     static TextBox Field(string hint, double width = double.NaN, int lines = 1) => new()
     {
         Tag = hint, Width = width, ToolTip = hint, AcceptsReturn = lines > 1, TextWrapping = lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap,
-        MinHeight = lines > 1 ? lines * 22 : 0, MaxHeight = lines > 1 ? 300 : 46, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
+        MinHeight = lines > 1 ? lines * 22 : 0, MaxHeight = lines > 1 ? 300 : 60, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
     };
     TextBox Add(TextBox box) { body.Children.Add(box); return box; }
     WrapPanel Row(params UIElement[] items)
