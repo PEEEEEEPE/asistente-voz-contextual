@@ -48,7 +48,7 @@ static class Theme
                 <Border x:Name="B" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                   <Grid>
                     <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Foreground="#9A9388" IsHitTestVisible="False" Visibility="Collapsed" TextWrapping="Wrap"/>
-                    <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Stretch"/>
                   </Grid>
                 </Border>
                 <ControlTemplate.Triggers>
