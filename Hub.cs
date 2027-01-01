@@ -26,7 +26,10 @@ class Hub : Window
     readonly Action<string> run;
     readonly StackPanel body = new() { Margin = new Thickness(36, 28, 36, 28), MaxWidth = 760 };
     readonly ScrollViewer scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    readonly Border marker = new() { Width = 3, Height = 22, Background = Theme.Accent, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+    readonly Dictionary<string, Button> nav = new();
+    StackPanel target = null!;   // tarjeta donde se va escribiendo
+    static readonly BitmapImage Logo = new(new Uri("pack://application:,,,/lumi.png"));
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attribute, ref int value, int size);
     readonly DispatcherTimer examClock = new() { Interval = TimeSpan.FromSeconds(1) };
     string page = "";
 
@@ -39,40 +42,39 @@ class Hub : Window
     public Hub(Action<string> run)
     {
         this.run = run;
-        Title = "Lumi"; Width = 1020; Height = 680; MinWidth = 760; MinHeight = 500;
+        Title = "Lumi"; Width = 1060; Height = 720; MinWidth = 920; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Theme.Paper; Foreground = Theme.Ink;
         FontFamily = new FontFamily("Segoe UI"); FontSize = 15;
         UseLayoutRounding = true;
         Resources = Theme.Styles();
 
-        var menu = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-        for (int i = 0; i < Pages.Length; i++)
+        Icon = Logo;
+        var menu = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+        foreach (var (group, names) in new[] { ("ORGANIZAR", new[] { "Hoy", "Entregas" }), ("ESTUDIAR", new[] { "Repaso", "Escritura", "Citas" }), ("GUARDAR", new[] { "Notas", "Archivos" }) })
         {
-            var (name, icon) = Pages[i];
-            var line = new StackPanel { Orientation = Orientation.Horizontal };
-            line.Children.Add(new TextBlock { Text = icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, VerticalAlignment = VerticalAlignment.Center, Foreground = Theme.Soft });
-            line.Children.Add(new TextBlock { Text = name });
-            var item = new Button { Content = line, Height = 38, Margin = new Thickness(10, 1, 10, 1), FontSize = 14, Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Left };
-            item.Click += (_, _) => Go(name);
-            menu.Children.Add(item);
+            menu.Children.Add(new TextBlock { Text = group, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.Soft, Margin = new Thickness(24, 16, 0, 6) });
+            foreach (var name in names) menu.Children.Add(NavItem(name));
         }
-        var nav = new Grid();
-        nav.Children.Add(menu);
-        marker.RenderTransform = new TranslateTransform();
-        nav.Children.Add(marker);
 
-        var brand = new TextBlock { Text = "Lumi", FontFamily = new FontFamily("Georgia"), FontSize = 26, Margin = new Thickness(22, 22, 0, 12) };
-        var side = new DockPanel { Background = Theme.Side, Width = 190 };
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(20, 20, 0, 4) };
+        brand.Children.Add(new Image { Source = Logo, Width = 34, Height = 34, Margin = new Thickness(0, 0, 10, 0) });
+        brand.Children.Add(new TextBlock { Text = "Lumi", FontFamily = new FontFamily("Georgia"), FontSize = 24, VerticalAlignment = VerticalAlignment.Center });
+        var last = NavItem("Ajustes");
+        last.Margin = new Thickness(12, 0, 12, 14);
+        var side = new DockPanel { Width = 200 };
         DockPanel.SetDock(brand, Dock.Top);
+        DockPanel.SetDock(last, Dock.Bottom);
         side.Children.Add(brand);
-        side.Children.Add(nav);
-        nav.VerticalAlignment = VerticalAlignment.Top;
+        side.Children.Add(last);
+        side.Children.Add(menu);
+        menu.VerticalAlignment = VerticalAlignment.Top;
+        var edge = new Border { Background = Theme.Side, BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 1, 0), Child = side };
 
         scroll.Content = body;
         var root = new DockPanel();
-        DockPanel.SetDock(side, Dock.Left);
-        root.Children.Add(side);
+        DockPanel.SetDock(edge, Dock.Left);
+        root.Children.Add(edge);
         root.Children.Add(scroll);
         Content = root;
 
@@ -84,10 +86,15 @@ class Hub : Window
     {
         page = name;
         examClock.Stop();
-        int index = Array.FindIndex(Pages, p => p.Name == name);
-        var to = 6 + index * 40 + 8;
-        ((TranslateTransform)marker.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(to, TimeSpan.FromMilliseconds(Theme.Calm ? 0 : 260)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
+        foreach (var (key, item) in nav)
+        {
+            bool on = key == name;
+            item.Background = on ? Theme.Card : Brushes.Transparent;
+            item.BorderBrush = on ? Theme.Line : Brushes.Transparent;
+            var line = (StackPanel)item.Content;
+            ((TextBlock)line.Children[0]).Foreground = on ? Theme.Accent : Theme.Soft;
+            ((TextBlock)line.Children[1]).FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal;
+        }
         Draw();
         scroll.ScrollToTop();
         for (int i = 0; i < body.Children.Count; i++) Theme.Rise(body.Children[i], Math.Min(i, 8) * 35);
@@ -96,6 +103,7 @@ class Hub : Window
     void Draw()
     {
         body.Children.Clear();
+        target = body;
         switch (page)
         {
             case "Hoy": Today(); break;
@@ -110,33 +118,57 @@ class Hub : Window
     }
 
     // ---------- piezas ----------
+    Button NavItem(string name)
+    {
+        var line = new StackPanel { Orientation = Orientation.Horizontal };
+        line.Children.Add(new TextBlock { Text = Pages.First(p => p.Name == name).Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, VerticalAlignment = VerticalAlignment.Center });
+        line.Children.Add(new TextBlock { Text = name });
+        var item = new Button { Content = line, Margin = new Thickness(12, 1, 12, 1), Padding = new Thickness(12, 6, 8, 6), FontSize = 14, HorizontalContentAlignment = HorizontalAlignment.Left };
+        item.Click += (_, _) => Go(name);
+        nav[name] = item;
+        return item;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // la barra de título del mismo color que la ventana (Windows 11)
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        int back = 0x00DFE8ED, ink = 0x001E2123;
+        DwmSetWindowAttribute(handle, 35, ref back, 4);
+        DwmSetWindowAttribute(handle, 36, ref ink, 4);
+    }
+
     void Heading(string title, string note)
     {
-        body.Children.Add(new TextBlock { Text = title, FontFamily = new FontFamily("Georgia"), FontSize = 32, TextWrapping = TextWrapping.Wrap });
-        body.Children.Add(new TextBlock { Text = note, Foreground = Theme.Soft, Margin = new Thickness(0, 10, 0, 26), LineHeight = 23, TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(new TextBlock { Text = title, FontFamily = new FontFamily("Georgia"), FontSize = 30, TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(new TextBlock { Text = note, Foreground = Theme.Soft, Margin = new Thickness(0, 6, 0, 20), LineHeight = 22, TextWrapping = TextWrapping.Wrap });
     }
-    void Section(string title)
+    static StackPanel Panel(Panel into, string title)
     {
-        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 34, 0, 18), Padding = new Thickness(0, 0, 0, 10),
-            Child = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 17 } });
+        var content = new StackPanel();
+        content.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 16, Margin = new Thickness(0, 0, 0, 12) });
+        into.Children.Add(new Border { Background = Theme.Card, BorderBrush = Theme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 18, 20, 10), Margin = new Thickness(0, 0, 0, 16), Child = content });
+        return content;
     }
+    void Section(string title) => target = Panel(body, title);
     TextBlock Note(string text, Brush? color = null)
     {
         var block = new TextBlock { Text = text, Foreground = color ?? Theme.Soft, Margin = new Thickness(0, 4, 0, 14), LineHeight = 23, TextWrapping = TextWrapping.Wrap };
-        body.Children.Add(block);
+        target.Children.Add(block);
         return block;
     }
     static TextBox Field(string hint, double width = double.NaN, int lines = 1) => new()
     {
         Tag = hint, Width = width, ToolTip = hint, AcceptsReturn = lines > 1, TextWrapping = lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap,
-        MinHeight = lines > 1 ? lines * 22 : 0, MaxHeight = lines > 1 ? 300 : 60, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
+        MinHeight = lines > 1 ? lines * 22 : 36, MaxHeight = lines > 1 ? 300 : 60, VerticalContentAlignment = lines > 1 ? VerticalAlignment.Top : VerticalAlignment.Center, VerticalScrollBarVisibility = lines > 1 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden
     };
-    TextBox Add(TextBox box) { body.Children.Add(box); return box; }
+    TextBox Add(TextBox box) { target.Children.Add(box); return box; }
     WrapPanel Row(params UIElement[] items)
     {
         var panel = new WrapPanel();
         foreach (var item in items) panel.Children.Add(item);
-        body.Children.Add(panel);
+        target.Children.Add(panel);
         return panel;
     }
     static Button Btn(string text, Action action, bool primary = false)
@@ -170,7 +202,7 @@ class Hub : Window
         text.Inlines.Add(new Run(title));
         if (note.Length > 0) { text.Inlines.Add(new LineBreak()); text.Inlines.Add(new Run(note) { Foreground = Theme.Soft, FontSize = 13 }); }
         dock.Children.Add(text);
-        body.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 15, 0, 15), Child = dock });
+        target.Children.Add(new Border { BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 10, 0, 10), Child = dock });
     }
 
     // ---------- IA y archivos ----------
@@ -217,23 +249,67 @@ class Hub : Window
     {
         var now = DateTime.Now;
         var spanish = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
-        Heading(now.Hour < 12 ? "Buenos días" : now.Hour < 19 ? "Buenas tardes" : "Buenas noches", now.ToString("dddd d 'de' MMMM", spanish));
+        var open = Store.Load<Deliverable>("entregas").Where(d => d.Steps.Count == 0 || d.Steps.Any(x => !x.Done)).OrderBy(d => d.Due).ToList();
+        var tasks = Lumi.Tasks();
+        var cards = Store.Load<Card>("tarjetas").Count(c => c.Next <= now.Date);
+        static string Count(int n, string one, string many) => n + " " + (n == 1 ? one : many);
+        Heading(now.Hour < 12 ? "Buenos días" : now.Hour < 19 ? "Buenas tardes" : "Buenas noches",
+            char.ToUpper(now.ToString("dddd", spanish)[0]) + now.ToString("dddd d 'de' MMMM", spanish)[1..] + "  ·  " + Count(open.Count, "entrega", "entregas") + ", " + Count(tasks.Count, "tarea", "tareas") + ", " + Count(cards, "tarjeta", "tarjetas") + " para repasar");
 
-        Section("Próximas entregas");
-        var due = Store.Load<Deliverable>("entregas").Where(d => d.Steps.Count == 0 || d.Steps.Any(s => !s.Done)).OrderBy(d => d.Due).Take(4).ToList();
-        foreach (var d in due)
+        var columns = new Grid();
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.7, GridUnitType.Star) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        StackPanel left = new(), right = new();
+        Grid.SetColumn(right, 2);
+        columns.Children.Add(left); columns.Children.Add(right);
+        body.Children.Add(columns);
+
+        // la semana, con un punto en los días que tienen algo
+        target = Panel(right, "Esta semana");
+        var week = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7, Margin = new Thickness(-4, 0, -4, 8) };
+        for (int i = 0; i < 7; i++)
         {
-            var next = d.Steps.FirstOrDefault(s => !s.Done);
+            var day = now.Date.AddDays(i);
+            bool busy = open.Any(d => d.Due.Date == day || d.Steps.Any(x => !x.Done && x.Day.Date == day));
+            var cell = new StackPanel();
+            cell.Children.Add(new TextBlock { Text = day.ToString("ddd", spanish)[..1].ToUpper(), Foreground = i == 0 ? Brushes.White : Theme.Soft, FontSize = 11, TextAlignment = TextAlignment.Center });
+            cell.Children.Add(new TextBlock { Text = day.Day.ToString(), Foreground = i == 0 ? Brushes.White : Theme.Ink, FontSize = 15, TextAlignment = TextAlignment.Center });
+            cell.Children.Add(new System.Windows.Shapes.Ellipse { Width = 5, Height = 5, Fill = i == 0 ? Brushes.White : Theme.Accent, Opacity = busy ? 1 : 0, Margin = new Thickness(0, 3, 0, 0) });
+            week.Children.Add(new Border { Background = i == 0 ? Theme.Accent : Brushes.Transparent, CornerRadius = new CornerRadius(8), Padding = new Thickness(0, 6, 0, 6), Child = cell });
+        }
+        target.Children.Add(week);
+
+        target = Panel(right, "Empezar");
+        foreach (var (label, page) in new[] { ("Resumir o corregir un texto", "Escritura"), ("Hacer una cita", "Citas"), ("Tomar apuntes", "Notas"), ("Repasar tarjetas", "Repaso") })
+        {
+            var go = Btn(label, () => Go(page));
+            go.HorizontalContentAlignment = HorizontalAlignment.Left;
+            go.Margin = new Thickness(0, 0, 0, 8);
+            target.Children.Add(go);
+        }
+
+        target = Panel(right, "Enfoque");
+        Row(Btn("Iniciar pomodoro", () => run("modo estudio"), true), Btn("Terminar", () => run("termina")));
+
+        target = Panel(left, "Próximas entregas");
+        foreach (var d in open.Take(4))
+        {
+            var next = d.Steps.FirstOrDefault(x => !x.Done);
             Item(d.Title, Remaining(d.Due) + (next != null ? " · sigue: " + next.Text : ""), Btn("Ver", () => Go("Entregas")));
         }
-        if (due.Count == 0) Note("Nada pendiente. Agrega una en Entregas.");
+        if (open.Count == 0) { Note("No tienes entregas pendientes."); Row(Btn("Agregar una entrega", () => Go("Entregas"), true)); }
 
-        Section("Tareas");
-        var box = Field("Nueva tarea y Enter", 420);
+        target = Panel(left, "Tareas");
+        var box = Field("Escribe una tarea y pulsa Enter");
         void AddTask() { if (box.Text.Trim().Length == 0) return; Lumi.Reply("agrega tarea " + box.Text.Trim()); Draw(); }
         box.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) AddTask(); };
-        Row(box, Btn("Agregar", AddTask, true));
-        var tasks = Lumi.Tasks();
+        var entry = new DockPanel();
+        var add = Btn("Agregar", AddTask, true);
+        add.Margin = new Thickness(0, 0, 0, 10);
+        DockPanel.SetDock(add, Dock.Right);
+        entry.Children.Add(add); entry.Children.Add(box);
+        target.Children.Add(entry);
         for (int i = 0; i < tasks.Count; i++)
         {
             int n = i;
@@ -246,11 +322,7 @@ class Hub : Window
                 Draw();
             }));
         }
-
-        Section("Enfoque");
-        var cards = Store.Load<Card>("tarjetas").Count(c => c.Next <= now.Date);
-        if (cards > 0) Note($"Tienes {cards} tarjetas para repasar hoy.");
-        Row(Btn("Iniciar pomodoro", () => run("modo estudio")), Btn("Terminar", () => run("termina")), Btn("Deshacer", () => { Problem(new(Undo.Last())); Draw(); }));
+        Row(Btn("Deshacer lo último", () => { Problem(new(Undo.Last())); Draw(); }));
     }
 
     static string Remaining(DateTime due)
@@ -298,7 +370,7 @@ class Hub : Window
             {
                 var check = new CheckBox { Content = $"{step.Day:dd/MM}  ·  {step.Text}", IsChecked = step.Done };
                 check.Click += (_, _) => { step.Done = check.IsChecked == true; Store.Save("entregas", list); };
-                body.Children.Add(check);
+                target.Children.Add(check);
             }
             Row(Btn("Quitar", () =>
             {
@@ -324,7 +396,7 @@ class Hub : Window
                 found.Children.Add(add);
             }
         }));
-        body.Children.Add(found);
+        target.Children.Add(found);
     }
 
     // ---------- Repaso ----------
@@ -367,7 +439,7 @@ class Hub : Window
             Theme.Rise(paper);
         }
         Row(Btn("Repasar las de hoy", () => Practice(new(due)), true), Btn("Repasar mis errores", () => Practice(new(missed))));
-        body.Children.Add(stage);
+        target.Children.Add(stage);
 
         var source = Add(Field("Una tarjeta por línea:  pregunta | respuesta.  O pega tus apuntes y usa la IA.", lines: 4));
         void Keep(List<Card> cards)
@@ -444,7 +516,7 @@ class Hub : Window
             Wait("Mejorar redacción", () => Apply("Mejora la redacción con tono claro y formal, sin cambiar el significado ni inventar datos.")),
             Wait("Traducir al inglés", () => Apply("Traduce al inglés.")),
             Btn("Leer en voz alta", () => Voice.Speak(input.Text)), Btn("Callar", Voice.Stop));
-        body.Children.Add(output);
+        target.Children.Add(output);
         Row(Btn("Copiar", () => { if (output.Text.Length > 0) Clipboard.SetText(output.Text); }),
             Btn("Guardar en Word", () => SaveAs(output.Text.Length > 0 ? output.Text : input.Text, "docx")),
             Btn("Guardar en PDF", () => SaveAs(output.Text.Length > 0 ? output.Text : input.Text, "pdf")));
@@ -473,7 +545,7 @@ class Hub : Window
             if (name == style) { chip.Background = Theme.Accent; chip.Foreground = Brushes.White; }
             chips.Children.Add(chip);
         }
-        body.Children.Add(chips);
+        target.Children.Add(chips);
         Add(authors); year.HorizontalAlignment = HorizontalAlignment.Left; Add(year); Add(title); Add(source); Add(url);
         var output = Field("Tu cita", lines: 3);
         Row(Btn("Crear cita", () =>
@@ -562,7 +634,7 @@ class Hub : Window
                 results.Children.Add(open);
             }
         }, true));
-        body.Children.Add(results);
+        target.Children.Add(results);
 
         Section("Trabajar con una carpeta");
         var chosen = Note(folder.Length > 0 ? folder : "Ninguna carpeta elegida.");
@@ -586,7 +658,7 @@ class Hub : Window
                     output.AppendText(Path.GetFileName(file) + ": " + summary + "\n\n");
                 }
             }));
-        body.Children.Add(output);
+        target.Children.Add(output);
 
         Section("Renombrar con una regla");
         var prefix = Field("Poner al inicio (ej. Historia - )", 240);
@@ -612,7 +684,7 @@ class Hub : Window
             preview.Children.Add(new TextBlock { Text = plan.Count + " cambios", Foreground = Theme.Soft, Margin = new Thickness(0, 4, 0, 8) });
             apply.IsEnabled = plan.Count > 0;
         }), apply, Btn("Deshacer", () => Problem(new(Undo.Last()))));
-        body.Children.Add(preview);
+        target.Children.Add(preview);
     }
 
     // ---------- Ajustes ----------
@@ -626,7 +698,7 @@ class Hub : Window
             Directory.CreateDirectory(Store.Folder);
             if (calm.IsChecked == true) File.WriteAllText(file, ""); else File.Delete(file);
         };
-        body.Children.Add(calm);
+        target.Children.Add(calm);
         Section("Inteligencia artificial");
         Note(Environment.GetEnvironmentVariable("AI_MODEL") == null ? "Sin conectar. Crea una clave gratis en console.groq.com y cópiala." : "Conectada.");
         Row(Btn("Conectar con la clave copiada", () => { Keys.Connect(); Draw(); }, true), Btn("Desconectar", () => { Keys.Disconnect(); Draw(); }), Btn("Borrar permisos", Privacy.Forget));

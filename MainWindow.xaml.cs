@@ -104,6 +104,7 @@ public partial class MainWindow : Window
         bubble.CanPlay = () => !busy && !fan.IsVisible && !IsVisible && !InGame && !Theme.Calm;
         IsVisibleChanged += (_, _) => { if (IsVisible) Theme.Rise((UIElement)Content, 0, 18); };
         // Arranca escondido: solo se ve la burbuja
+        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/lumi.png"));
         Loaded += async (_, _) =>
         {
             var args = Environment.GetCommandLineArgs();
@@ -125,23 +126,63 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         var handle = new WindowInteropHelper(this).Handle;
+        if (!Environment.GetCommandLineArgs().Contains("--capturas")) CloseOtherCopies();
         HwndSource.FromHwnd(handle).AddHook(Hook);
         // 3 = Ctrl + Alt, 0x20 = Espacio
         RegisterHotKey(handle, 2, 3, 0x4C); // Ctrl + Alt + L
-        if (!RegisterHotKey(handle, 1, 3, 0x20)) Print("El atajo Ctrl+Alt+Espacio ya lo usa otra app.");
+        if (!RegisterHotKey(handle, 1, 3, 0x20)) TakeShortcut();
     }
 
     IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if (msg == 0x0312 && w.ToInt32() == 2) { ToggleMascot(); handled = true; }
-        else if (msg == 0x0312) // WM_HOTKEY
-        {
-            // En un juego no abre ventanas: solo escucha
-            if (InGame) { if (!busy) { target = GetForegroundWindow(); _ = Listen(); } }
-            else Open(GetForegroundWindow());
-            handled = true;
-        }
+        else if (msg == 0x0312) { Shortcut(); handled = true; } // WM_HOTKEY
         return IntPtr.Zero;
+    }
+
+    // Ctrl + Alt + Espacio. En un juego no abre ventanas: solo escucha
+    void Shortcut()
+    {
+        if (InGame) { if (!busy) { target = GetForegroundWindow(); _ = Listen(); } }
+        else Open(GetForegroundWindow());
+    }
+
+    // Dos copias abiertas se estorban (y la vieja se queda con el atajo): gana la que se acaba de abrir
+    static void CloseOtherCopies()
+    {
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        foreach (var other in System.Diagnostics.Process.GetProcessesByName(me.ProcessName))
+            if (other.Id != me.Id && other.SessionId == me.SessionId)
+                try { other.Kill(); other.WaitForExit(3000); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+    }
+
+    delegate IntPtr KeyHook(int code, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern IntPtr SetWindowsHookEx(int type, KeyHook hook, IntPtr module, uint thread);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr w, IntPtr l);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string? name);
+    KeyHook? keys; // se guarda para que no lo borre el recolector
+    bool held;
+
+    // Si otro programa ya tiene el atajo, Lumi lo atiende antes que él. Solo mira Ctrl+Alt+Espacio, no guarda teclas
+    void TakeShortcut()
+    {
+        keys = (code, w, l) =>
+        {
+            if (code >= 0 && Marshal.ReadInt32(l) == 0x20)
+            {
+                bool down = w == 0x100 || w == 0x104;
+                if (!down) held = false;
+                else if (GetAsyncKeyState(0x11) < 0 && GetAsyncKeyState(0x12) < 0)
+                {
+                    if (!held) { held = true; Dispatcher.BeginInvoke(new Action(Shortcut)); }
+                    return 1;
+                }
+            }
+            return CallNextHookEx(IntPtr.Zero, code, w, l);
+        };
+        if (SetWindowsHookEx(13, keys, GetModuleHandle(null), 0) == IntPtr.Zero)
+            Print("No pude usar Ctrl+Alt+Espacio. Toca la mascota para abrirme.");
     }
 
     void EditRoutines()
