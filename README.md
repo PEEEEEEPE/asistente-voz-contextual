@@ -29,6 +29,8 @@ Para usar otra API compatible con OpenAI, define también `AI_URL` y `AI_KEY`. N
 Un modelo local consume bastante RAM mientras está cargado.
 
 ## Privacidad
+[Política de privacidad y términos](https://peeeeeepe.github.io/asistente-voz-contextual/privacidad.html)
+
 - Tu voz se envía a Groq solo si conectas la IA. Antes de enviar tu pantalla o tus mensajes, la app pide permiso.
 - Las preguntas a la IA incluyen el título de la ventana activa.
 - Si preguntas por tus tareas o entregas, Lumi pide permiso antes de enviarlas.
@@ -37,6 +39,9 @@ Un modelo local consume bastante RAM mientras está cargado.
 
 ## Actualizaciones
 Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Puedes comprobar que un .exe salió de este código con `gh attestation verify AsistentePC.exe -R PEEEEEEPE/asistente-voz-contextual`. Para desactivarlo: `no actualizar solo`.
+
+## Descargar
+https://peeeeeepe.github.io/asistente-voz-contextual/descargar/
 
 ## Android
 Abre https://peeeeeepe.github.io/asistente-voz-contextual/app/ en Chrome y elige **Instalar app** (o *Agregar a pantalla principal*). Abre sin internet; la IA necesita conexión y tu clave de Groq.

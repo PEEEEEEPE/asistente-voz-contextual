@@ -77,6 +77,7 @@ public partial class MainWindow : Window
     {
         Keys.Load();
         InitializeComponent();
+        Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = Theme.Styles()[typeof(System.Windows.Controls.Primitives.ScrollBar)];
         Protect();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
@@ -348,7 +349,7 @@ public partial class MainWindow : Window
     static bool IsSafe(string command) =>
         (command.StartsWith("abrir ", StringComparison.OrdinalIgnoreCase) && Actions.IsKnown(command[6..].Trim())) ||
         System.Text.RegularExpressions.Regex.IsMatch(command,
-            "^(ir a |buscar |subir volumen|bajar volumen|silenciar|captura|minimizar|leer|callar|revisar |mensajes de |modo estudio|termina|avisame|recuerdame|examen|que me toca)",
+            "^(ir a |subir volumen|bajar volumen|silenciar|minimizar|leer|callar|revisar |modo estudio|termina|avisame|recuerdame|que me toca)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     async Task Execute(List<string> plan)

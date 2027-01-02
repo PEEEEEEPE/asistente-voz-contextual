@@ -134,7 +134,9 @@ class Hub : Window
         base.OnSourceInitialized(e);
         // la barra de título del mismo color que la ventana (Windows 11)
         var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-        int back = 0x00DFE8ED, ink = 0x001E2123;
+        int back = 0x00181412, ink = 0x00F2EEEC;
+        int dark = 1;
+        DwmSetWindowAttribute(handle, 20, ref dark, 4); // barra de título oscura
         DwmSetWindowAttribute(handle, 35, ref back, 4);
         DwmSetWindowAttribute(handle, 36, ref ink, 4);
     }
@@ -174,7 +176,7 @@ class Hub : Window
     static Button Btn(string text, Action action, bool primary = false)
     {
         var button = new Button { Content = text };
-        if (primary) { button.Background = Theme.Accent; button.Foreground = Brushes.White; button.BorderBrush = Theme.Accent; }
+        if (primary) { button.Background = Theme.Accent; button.Foreground = Theme.OnAccent; button.BorderBrush = Theme.Accent; }
         button.Click += (_, _) => { try { action(); } catch (Exception ex) { Problem(ex); } };
         return button;
     }
@@ -273,9 +275,9 @@ class Hub : Window
             var day = now.Date.AddDays(i);
             bool busy = open.Any(d => d.Due.Date == day || d.Steps.Any(x => !x.Done && x.Day.Date == day));
             var cell = new StackPanel();
-            cell.Children.Add(new TextBlock { Text = day.ToString("ddd", spanish)[..1].ToUpper(), Foreground = i == 0 ? Brushes.White : Theme.Soft, FontSize = 11, TextAlignment = TextAlignment.Center });
-            cell.Children.Add(new TextBlock { Text = day.Day.ToString(), Foreground = i == 0 ? Brushes.White : Theme.Ink, FontSize = 15, TextAlignment = TextAlignment.Center });
-            cell.Children.Add(new System.Windows.Shapes.Ellipse { Width = 5, Height = 5, Fill = i == 0 ? Brushes.White : Theme.Accent, Opacity = busy ? 1 : 0, Margin = new Thickness(0, 3, 0, 0) });
+            cell.Children.Add(new TextBlock { Text = day.ToString("ddd", spanish)[..1].ToUpper(), Foreground = i == 0 ? Theme.OnAccent : Theme.Soft, FontSize = 11, TextAlignment = TextAlignment.Center });
+            cell.Children.Add(new TextBlock { Text = day.Day.ToString(), Foreground = i == 0 ? Theme.OnAccent : Theme.Ink, FontSize = 15, TextAlignment = TextAlignment.Center });
+            cell.Children.Add(new System.Windows.Shapes.Ellipse { Width = 5, Height = 5, Fill = i == 0 ? Theme.OnAccent : Theme.Accent, Opacity = busy ? 1 : 0, Margin = new Thickness(0, 3, 0, 0) });
             week.Children.Add(new Border { Background = i == 0 ? Theme.Accent : Brushes.Transparent, CornerRadius = new CornerRadius(8), Padding = new Thickness(0, 6, 0, 6), Child = cell });
         }
         target.Children.Add(week);
@@ -540,9 +542,9 @@ class Hub : Window
             chip.Click += (_, _) =>
             {
                 style = name;
-                foreach (Button other in chips.Children) { bool on = (string)other.Content == style; other.Background = on ? Theme.Accent : Theme.Card; other.Foreground = on ? Brushes.White : Theme.Ink; }
+                foreach (Button other in chips.Children) { bool on = (string)other.Content == style; other.Background = on ? Theme.Accent : Theme.Card; other.Foreground = on ? Theme.OnAccent : Theme.Ink; }
             };
-            if (name == style) { chip.Background = Theme.Accent; chip.Foreground = Brushes.White; }
+            if (name == style) { chip.Background = Theme.Accent; chip.Foreground = Theme.OnAccent; }
             chips.Children.Add(chip);
         }
         target.Children.Add(chips);

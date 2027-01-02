@@ -24,6 +24,8 @@ static class Update
         var asset = json.RootElement.GetProperty("assets").EnumerateArray()
             .First(a => a.GetProperty("name").GetString() == "AsistentePC.exe");
         var url = asset.GetProperty("browser_download_url").GetString()!;
+        if (!url.StartsWith("https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/download/", StringComparison.OrdinalIgnoreCase))
+            return "La dirección de descarga no es la esperada. No se instaló.";
         var bytes = await http.GetByteArrayAsync(url);
         // La huella que publica GitHub debe coincidir: si no, no se instala
         var expected = asset.TryGetProperty("digest", out var digest) ? digest.GetString() : null;
