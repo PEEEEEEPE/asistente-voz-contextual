@@ -1,43 +1,48 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.github.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.github.com">
 <meta name="referrer" content="no-referrer">
-<title>Descargar Lumi</title>
+<title>Lumi: descarga</title>
 <link rel="icon" href="../app/icon-192.png">
-<style>
-body{margin:0;background:#F7F4EE;color:#23211E;font:17px/1.6 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 20px}
-h1{font:44px/1.15 Georgia,serif;margin:16px 0 8px}h2{font:24px Georgia,serif;margin:40px 0 12px}
-img{border-radius:18px}a{color:#1D5C7A}
-.botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
-.caja{background:#FFFDF9;border:1px solid #DDD6CA;border-radius:12px;padding:20px}.caja h2{margin-top:0}
-.b{display:block;text-align:center;background:#1D5C7A;color:#fff;text-decoration:none;border-radius:8px;padding:13px;font-weight:600}
-a:focus-visible{outline:3px solid #C2702F;outline-offset:2px}
-code{word-break:break-all;font-size:13px}small{color:#5F5A52}
-footer{border-top:1px solid #DDD6CA;margin-top:48px;padding-top:16px;font-size:14px}
-</style>
-<main>
-<img src="../app/icon-192.png" alt="Icono de Lumi" width="88" height="88">
-<h1>Lumi, para estudiar y trabajar</h1>
-<p>Organiza tus entregas, repasa con tarjetas, corrige y resume textos, crea citas y guarda notas. Gratis y con el código a la vista.</p>
-<div class="botones">
-<section class="caja"><h2>Windows</h2><p>Para equipos de 64 bits. No hay que instalar nada más.</p>
-<a class="b" href="https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/latest/download/AsistentePC.exe">Descargar para Windows</a>
-<p><small id="version">Se descarga desde las versiones publicadas en GitHub.</small></p></section>
-<section class="caja"><h2>Android</h2><p>Se abre en Chrome. Elige "Instalar app" o "Agregar a pantalla principal".</p>
-<a class="b" href="../app/">Abrir Lumi</a></section>
+<link rel="stylesheet" href="estilo.css">
+<header class="barra"><a class="marca" href="#"><img src="../app/icon-192.png" alt="" width="32" height="32">Lumi</a><a href="#descargar">Descargar</a></header>
+<section class="portada">
+<h1>La tarea es el viernes.<br><em>Empieza hoy.</em></h1>
+<div class="intro"><p>Lumi es un programa gratuito para Windows que ordena tus entregas, te ayuda a repasar y guarda tus apuntes. Tiene versión para Android.</p>
+<p><a class="b" href="#descargar">Descargar gratis</a> <a class="sec" href="#recorrido">Verla por dentro</a></p></div>
+<figure class="ventana" id="vitrina"><img src="hoy.webp" alt="La pantalla principal de Lumi" width="1028" height="681"><figcaption>Capturas reales, con datos de ejemplo.</figcaption></figure>
+</section>
+<section class="recorrido" id="recorrido">
+<div class="textos">
+<article class="paso"><h2>Abres y ya sabes qué toca</h2><p>Tus entregas más cercanas, las tareas sueltas y la semana en una sola pantalla.</p><img src="hoy.webp" alt="Pantalla Hoy con entregas, tareas y calendario de la semana" width="1028" height="681" loading="lazy"></article>
+<article class="paso"><h2>El ensayo, en pasos pequeños</h2><p>Pon qué entregas y para cuándo. Lumi reparte el trabajo en días y te avisa antes de que venza.</p><img src="entregas.webp" alt="Entregas divididas en pasos con fecha" width="1028" height="681" loading="lazy"></article>
+<article class="paso"><h2>Repasa lo que se te olvida</h2><p>Tarjetas de memoria que vuelven según cómo respondes, plan de estudio y reloj de examen.</p><img src="repaso.webp" alt="Tarjetas de memoria, plan de estudio y reloj de examen" width="1028" height="681" loading="lazy"></article>
+<article class="paso"><h2>Del borrador al documento</h2><p>Abre un PDF o un Word, resúmelo o corrígelo con la IA y guarda el resultado.</p><img src="escritura.webp" alt="Editor de texto con botones para resumir, corregir y traducir" width="1028" height="681" loading="lazy"></article>
+<article class="paso"><h2>La cita, sin pelearte con el formato</h2><p>Llena lo que tengas y elige APA, IEEE o MLA. Revísala con la guía que te pidan.</p><img src="citas.webp" alt="Formulario para crear citas en APA, IEEE o MLA" width="1028" height="681" loading="lazy"></article>
+<article class="paso"><h2>Apuntes que quedan en tu equipo</h2><p>Escribe o dicta en clase. Las notas del panel se guardan cifradas para tu usuario de Windows.</p><img src="notas.webp" alt="Notas de clases y reuniones" width="1028" height="681" loading="lazy"></article>
 </div>
-<h2>Si Windows muestra un aviso</h2>
+<div class="fija" aria-hidden="true"><div class="pila ventana"><img src="hoy.webp" alt="" width="1028" height="681" class="ve"><img src="entregas.webp" alt="" width="1028" height="681"><img src="repaso.webp" alt="" width="1028" height="681"><img src="escritura.webp" alt="" width="1028" height="681"><img src="citas.webp" alt="" width="1028" height="681"><img src="notas.webp" alt="" width="1028" height="681"></div></div>
+</section>
+<section class="descarga aparece" id="descargar">
+<h2>Descárgala</h2>
+<div class="opciones">
+<div><h3>Windows</h3><p>64 bits. No hay que instalar nada más.</p>
+<a class="b" href="https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/latest/download/AsistentePC.exe">Descargar para Windows</a>
+<p><small id="version">Desde las versiones publicadas en GitHub.</small></p></div>
+<div><h3>Android</h3><p>En Chrome: "Instalar app" o "Agregar a pantalla principal".</p>
+<a class="b claro" href="../app/">Abrir en Android</a></div>
+</div>
+<h3>Si Windows muestra un aviso</h3>
 <p>Lumi todavía no está firmada, así que Windows puede avisar que no reconoce al editor. Continúa solo si la descargaste desde esta página: pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Nunca apagues tu antivirus para usarla.</p>
-<h2>Comprueba tu descarga</h2>
+<h3>Comprueba tu descarga</h3>
 <p>En PowerShell, dentro de la carpeta donde guardaste el archivo:</p>
 <p><code>Get-FileHash .\AsistentePC.exe -Algorithm SHA256</code></p>
 <p>El resultado debe coincidir con esta huella (las mayúsculas no importan):</p>
 <p><code id="huella">Consúltala en las notas de la última versión, en GitHub.</code></p>
-<h2>La IA es opcional</h2>
+<h3>La IA es opcional</h3>
 <p>Para usarla necesitas tu propia clave gratuita de Groq. En Windows, pulsa "Conectar la IA" y copia la clave: Lumi la detecta.</p>
+</section>
 <footer><a href="../privacidad.html">Privacidad y términos</a> · <a href="https://github.com/PEEEEEEPE/asistente-voz-contextual">Código fuente</a> · <a href="https://github.com/PEEEEEEPE/asistente-voz-contextual/issues">Reportar un problema</a></footer>
-</main>
 <script src="descargar.js"></script>
 </html>
