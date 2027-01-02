@@ -58,7 +58,22 @@ static class Theme
               </ControlTemplate>
             </Setter.Value></Setter>
           </Style>
-          <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#ECEEF2"/><Setter Property="Margin" Value="0,8,12,8"/></Style>
+          <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#ECEEF2"/><Setter Property="Margin" Value="0,8,12,8"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value>
+              <ControlTemplate TargetType="CheckBox">
+                <StackPanel Orientation="Horizontal" Background="Transparent">
+                  <Border x:Name="B" Width="18" Height="18" CornerRadius="4" Background="#1A1D23" BorderBrush="#5A6372" BorderThickness="1" VerticalAlignment="Center">
+                    <Path x:Name="M" Data="M3,8 L7,12 L13,4" Stroke="#08151B" StrokeThickness="2" Visibility="Collapsed"/>
+                  </Border>
+                  <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsChecked" Value="True"><Setter TargetName="M" Property="Visibility" Value="Visible"/><Setter TargetName="B" Property="Background" Value="#63C5E0"/><Setter TargetName="B" Property="BorderBrush" Value="#63C5E0"/></Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#ECEEF2"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value></Setter>
+          </Style>
           <Style TargetType="ScrollBar">
             <Setter Property="Width" Value="10"/><Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template"><Setter.Value>
