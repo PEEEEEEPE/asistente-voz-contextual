@@ -220,10 +220,20 @@ const N=160,pts=new Float32Array(N*3);for(let n=0;n<N;n++){pts[n*3]=(Math.random
 const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pts,3));
 const dust=new T.Points(pg,new T.PointsMaterial({color:0x5ee6ff,size:.05,transparent:true,opacity:.55}));sc.add(dust);
 const board=grp(torso,0,.15,.25);box(board,1.05,1.35,.12,.14,wh,0,0,0);
-[.35,0,-.35].forEach(y=>{add(board,S,cy,-.3,y,.1,.08,.08,.04);box(board,.5,.09,.05,.04,dk,.12,y,.09)});
+box(board,.46,.17,.14,.06,dk,0,.68,.02);
+const verde=new T.MeshBasicMaterial({color:0x35d07f});
+const checks=[.34,0,-.34].map(y=>{add(board,S,dk,-.3,y,.08,.11,.11,.03);box(board,.48,.08,.05,.035,dk,.14,y,.09);
+ const c=grp(board,-.3,y,.13);box(c,.09,.035,.03,.012,verde,-.035,-.015,0).rotation.z=-.8;box(c,.17,.035,.03,.012,verde,.04,.01,0).rotation.z=.8;return c});
 const llave=grp(torso,0,.2,.25);add(llave,new T.TorusGeometry(.27,.09,16,40),cy,0,.38,0);add(llave,C,cy,0,-.18,0,.075,.65,.075);
 [-.32,-.48].forEach(y=>add(llave,C,cy,.15,y,0,.055,.25,.055).rotation.z=Math.PI/2);
-let W=0,H=0,mx=0,my=0,last=scrollY,walk=0,ph=0,cur=0;
+const Y=new T.Vector3(0,-1,0),V=(x,y,z)=>new T.Vector3(x,y,z);
+arms.forEach(o=>{o.z=o.s*.22;o.x=0;o.fz=0;
+ const P=V(o.s*.92,0,0),H=V(o.s*.64,-.5,.92),d=H.clone().sub(P),n=d.length(),u=d.clone().normalize();
+ const pole=V(o.s,-.5,0);pole.addScaledVector(u,-pole.dot(u)).normalize();
+ const E=P.clone().addScaledVector(u,n/2).addScaledVector(pole,Math.sqrt(Math.max(0,.68*.68-n*n/4)));
+ o.qa=new T.Quaternion().setFromUnitVectors(Y,E.clone().sub(P).normalize());
+ o.qf=o.qa.clone().invert().multiply(new T.Quaternion().setFromUnitVectors(Y,H.clone().sub(E).normalize()))});
+let hold=0,W=0,H=0,mx=0,my=0,last=scrollY,walk=0,ph=0,cur=0;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 const secs=[...document.querySelectorAll('main>section')];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -247,12 +257,16 @@ function frame(ms){
  walk=L(walk,Math.min(1,Math.abs(d)*.8+Math.abs(scrollY-last)*.05),.1);last=scrollY;ph+=.14*walk;
  legs.forEach(o=>{const s=Math.sin(ph)*o.s;o.l.rotation.x=s*.55*walk;o.k.rotation.x=Math.max(0,-s)*.8*walk});
  const wave=i===0,inw=side<0?1:-1;
- [[board,1],[llave,3]].forEach(([o,n])=>{const q=L(o.scale.x,!phone&&i===n?1:.001,.1);o.scale.setScalar(q);o.visible=q>.02;o.position.x=inw*2.35;o.rotation.y=Math.sin(t*1.4)*.35});
+ hold=L(hold,i===1?1:0,.06);
+ board.visible=hold>.02;board.scale.setScalar(Math.max(.001,hold));board.position.set(0,-.5+Math.sin(t*2)*.025,.98);board.rotation.set(-.12,Math.sin(t*1.2)*.05,0);
+ const paso=still?4:(t*1.1)%5;checks.forEach((c,n)=>{const e=Math.max(0,Math.min(1,(paso-n-.6)*3));c.visible=e>0;c.scale.setScalar(e*(1+Math.sin(e*Math.PI)*.5)+.001)});
+ const q=L(llave.scale.x,!phone&&i===3?1:.001,.1);llave.scale.setScalar(q);llave.visible=q>.02;llave.position.x=inw*2.35;llave.rotation.y=Math.sin(t*1.4)*.35;
  arms.forEach(o=>{let z=o.s*.22,x=Math.sin(ph)*-o.s*.4*walk,fz=0;
   if(wave&&o.s>0){z=2.3;fz=.5+Math.sin(t*6)*.4}
   if(!wave&&o.s===inw){z=o.s*1.35;fz=o.s*.15}
-  o.a.rotation.z=L(o.a.rotation.z,z,.08);o.a.rotation.x=L(o.a.rotation.x,x,.1);o.f.rotation.z=L(o.f.rotation.z,fz,.15)});
- head.rotation.y=L(head.rotation.y,mx*.6-side*.15+Math.sin(t*.7)*.12,.06);head.rotation.x=L(head.rotation.x,my*.3,.06);head.rotation.z=Math.sin(t*1.3)*.04;
+  o.z=L(o.z,z,.08);o.x=L(o.x,x,.1);o.fz=L(o.fz,fz,.15);
+  o.a.rotation.set(o.x,0,o.z);o.f.rotation.set(0,0,o.fz);o.a.quaternion.slerp(o.qa,hold);o.f.quaternion.slerp(o.qf,hold)});
+ head.rotation.y=L(head.rotation.y,mx*.6-side*.15+Math.sin(t*.7)*.12,.06);head.rotation.x=L(head.rotation.x,my*.3+hold*.25,.06);head.rotation.z=Math.sin(t*1.3)*.04;
  const blink=t%4>3.85?.12:1;eyes.forEach(e=>e.scale.y=.2*blink);
  const pu=1+Math.sin(t*4)*.15;tip.scale.setScalar(.12*pu);core.scale.set(.2*pu,.2*pu,.08);
  floor.visible=!phone;pad.visible=dust.visible=false;pad.position.set(floor.position.x,floor.position.y,0);pad.scale.setScalar(bot.scale.x);ring.scale.setScalar(1+Math.sin(t*3)*.03);dust.position.y=Math.sin(t*.3)*.4;dust.rotation.z=Math.sin(t*.1)*.05;rn.render(sc,cam);requestAnimationFrame(frame)
