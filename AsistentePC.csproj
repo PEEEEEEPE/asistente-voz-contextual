@@ -6,11 +6,13 @@
     <!-- menos memoria -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredCompilation>true</TieredCompilation>
+    <ApplicationIcon>lumi.ico</ApplicationIcon>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="lumi.png" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
     <PackageReference Include="PdfPig" Version="0.1.9" />
   </ItemGroup>

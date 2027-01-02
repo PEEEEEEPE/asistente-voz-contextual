@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet. Con conexión, trae la versión nueva
-const CACHE = "lumi", FILES = ["./", "index.html", "lumi.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "lumi", FILES = ["./", "index.html", "lumi.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;

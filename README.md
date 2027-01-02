@@ -31,11 +31,12 @@ Un modelo local consume bastante RAM mientras está cargado.
 ## Privacidad
 - Tu voz se envía a Groq solo si conectas la IA. Antes de enviar tu pantalla o tus mensajes, la app pide permiso.
 - Las preguntas a la IA incluyen el título de la ventana activa.
+- Si preguntas por tus tareas o entregas, Lumi pide permiso antes de enviarlas.
 - "pásate a mi teléfono" usa ntfy.sh.
 - La clave se guarda cifrada en tu usuario de Windows (`conectar ia` / `desconectar ia`).
 
 ## Actualizaciones
-Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Para desactivarlo: `no actualizar solo`.
+Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Puedes comprobar que un .exe salió de este código con `gh attestation verify AsistentePC.exe -R PEEEEEEPE/asistente-voz-contextual`. Para desactivarlo: `no actualizar solo`.
 
 ## Android
 Abre https://peeeeeepe.github.io/asistente-voz-contextual/app/ en Chrome y elige **Instalar app** (o *Agregar a pantalla principal*). Abre sin internet; la IA necesita conexión y tu clave de Groq.

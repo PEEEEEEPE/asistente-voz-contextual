@@ -29,12 +29,19 @@ public partial class MainWindow
         timer.Start();
     }
 
+    async Task ConnectAi()
+    {
+        Tell("Crea tu clave en la página de Groq y cópiala: me conecto sola.");
+        try { if (await Keys.Connect()) Tell("IA conectada. Tu clave quedó cifrada."); }
+        catch (Exception ex) { Tell(Friendly(ex)); }
+    }
+
     // Órdenes de privacidad y configuración. Devuelve true si era una de ellas
     bool Setup(string said)
     {
         switch (said)
         {
-            case "conectar ia": Keys.Connect(); Tell("IA conectada. Tu clave quedó cifrada."); break;
+            case "conectar ia": _ = ConnectAi(); break;
             case "desconectar ia": Keys.Disconnect(); Tell("IA desconectada y clave borrada."); break;
             case "privacidad": ShowPanel(); Print(Privacy.Summary); pending = null; break;
             case "borrar permisos": Privacy.Forget(); Tell("Listo, volveré a pedir permiso."); break;

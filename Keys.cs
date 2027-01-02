@@ -11,11 +11,9 @@ static class Keys
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AsistentePC");
     public static readonly string[] Steps =
     {
-        "1.  Entra a console.groq.com/keys e inicia sesión con Google, GitHub o tu correo.",
-        "2.  Pulsa \"Create API Key\" y ponle un nombre, por ejemplo Lumi.",
-        "3.  Copia la clave (empieza con gsk_). Solo se muestra una vez.",
-        "4.  Con la clave copiada, pulsa \"Conectar\" en Ajustes o escribe \"conectar ia\".",
-        "No la compartas ni la publiques: es tuya."
+        "1.  Pulsa \"Conectar la IA\": se abre la página de Groq. Entra con Google o tu correo.",
+        "2.  Pulsa \"Create API Key\" y copia la clave. Lumi la detecta y se conecta sola.",
+        "Es gratis y es solo tuya: no la compartas."
     };
 
     static string Saved => Path.Combine(Folder, "clave.dat");
@@ -34,15 +32,52 @@ static class Keys
         catch (CryptographicException) { } // archivo copiado de otra PC: se ignora
     }
 
-    public static void Connect()
+    static bool waiting;
+
+    // La clave copiada, si la hay
+    static string? Copied()
     {
-        var key = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
-        if (!key.StartsWith("gsk_") || key.Any(char.IsWhiteSpace))
-            throw new InvalidOperationException("Primero copia tu clave de Groq:\n\n" + string.Join("\n\n", Steps));
-        Directory.CreateDirectory(Folder);
-        File.WriteAllBytes(Saved, ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
-        Clipboard.Clear();
-        Use(key);
+        try
+        {
+            var text = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
+            return text.Length >= 24 && text.StartsWith("gsk_") && text.Skip(4).All(char.IsAsciiLetterOrDigit) ? text : null;
+        }
+        catch (System.Runtime.InteropServices.COMException) { return null; } // otra app está usando el portapapeles
+    }
+
+    // Un solo paso: abre la página de Groq y se conecta sola en cuanto copias la clave
+    public static async Task<bool> Connect()
+    {
+        if (waiting) return false;
+        waiting = true;
+        try
+        {
+            var key = Copied();
+            if (key == null)
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://console.groq.com/keys") { UseShellExecute = true });
+                for (int i = 0; i < 300 && key == null; i++) { await Task.Delay(1000); key = Copied(); }
+                if (key == null) return false;
+            }
+            await Check(key);
+            Directory.CreateDirectory(Folder);
+            File.WriteAllBytes(Saved, ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
+            if (Copied() == key) Clipboard.Clear();
+            Use(key);
+            return true;
+        }
+        finally { waiting = false; }
+    }
+
+    // Prueba la clave antes de guardarla (no gasta cupo)
+    static async Task Check(string key)
+    {
+        using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        http.DefaultRequestHeaders.Authorization = new("Bearer", key);
+        using var response = await http.GetAsync("https://api.groq.com/openai/v1/models");
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            throw new InvalidOperationException("Groq no aceptó esa clave. Crea una nueva y cópiala completa.");
+        response.EnsureSuccessStatusCode();
     }
 
     public static void Disconnect()

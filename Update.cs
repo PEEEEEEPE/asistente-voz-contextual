@@ -32,7 +32,8 @@ static class Update
         var exe = Environment.ProcessPath!;
         await File.WriteAllBytesAsync(exe + ".new", bytes);
         File.Move(exe, exe + ".old", true); // Windows permite renombrar un .exe abierto
-        File.Move(exe + ".new", exe);
+        try { File.Move(exe + ".new", exe); }
+        catch { File.Move(exe + ".old", exe); throw; }
         Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
         System.Windows.Application.Current.Shutdown();
         return "Actualizando...";

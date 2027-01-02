@@ -17,9 +17,9 @@ static class Theme
         <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
           <Style TargetType="Button">
             <Setter Property="Background" Value="#FFFDF9"/><Setter Property="Foreground" Value="#23211E"/>
-            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="16,9"/>
-            <Setter Property="Margin" Value="0,0,12,12"/><Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Margin" Value="0,0,10,10"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/><Setter Property="MinHeight" Value="36"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Template"><Setter.Value>
               <ControlTemplate TargetType="Button">
                 <Grid>
@@ -39,16 +39,16 @@ static class Theme
               </ControlTemplate>
             </Setter.Value></Setter>
           </Style>
-          <Style TargetType="TextBox">
+          <Style TargetType="TextBox"><Setter Property="VerticalContentAlignment" Value="Stretch"/>
             <Setter Property="Foreground" Value="#23211E"/><Setter Property="Background" Value="#FFFDF9"/>
-            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="12,9"/>
-            <Setter Property="Margin" Value="0,0,12,16"/><Setter Property="CaretBrush" Value="#1D5C7A"/>
+            <Setter Property="BorderBrush" Value="#CFC7B9"/><Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Margin" Value="0,0,10,10"/><Setter Property="CaretBrush" Value="#1D5C7A"/>
             <Setter Property="Template"><Setter.Value>
               <ControlTemplate TargetType="TextBox">
                 <Border x:Name="B" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                   <Grid>
-                    <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Foreground="#9A9388" IsHitTestVisible="False" Visibility="Collapsed" TextWrapping="Wrap"/>
-                    <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                    <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Foreground="#9A9388" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" IsHitTestVisible="False" Visibility="Collapsed" TextWrapping="Wrap"/>
+                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                   </Grid>
                 </Border>
                 <ControlTemplate.Triggers>
