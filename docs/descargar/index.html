@@ -80,6 +80,11 @@ main>section{min-height:100vh;padding-bottom:46vh}
 main>section,#hero{min-height:0;padding-bottom:40px}
 main{padding-bottom:150px}.stack .card{position:static;min-height:0}
 }
+@media(min-width:760px){
+#hero{width:50%!important;text-align:left;padding-bottom:70px}#hero p{margin-inline:0}#sw{margin-inline:0}.mock{display:none}
+.stack .card{position:static;min-height:0}
+main{max-width:1200px;padding:0 40px}main>section{width:46%}#hero{width:46%!important}
+}
 </style>
 </head>
 <body>
@@ -204,10 +209,10 @@ function frame(ms){
  let i=0;secs.forEach((s,n)=>{if(s.getBoundingClientRect().top<innerHeight*.5)i=n});
  if(i!==cur){cur=i;const b=document.getElementById('bub');b.classList.remove('off');clearTimeout(b.h);b.h=setTimeout(()=>b.classList.add('off'),3500);b.textContent=['¡Hola! Soy Lumi. Desliza para conocerme.','Yo te ayudo a ordenar tus entregas.','Escríbeme o háblame.','Esta llave activa mi IA.','¿Empezamos?'][i]||''}
  const vh=2*14*Math.tan(Math.PI/12),vw=vh*cam.aspect,phone=innerWidth<760;
- const side=i===0?0:(i%2?1:-1);
+ const side=i%2?-1:1;
  const k=phone?Math.min(vw*.95/4,vh*.92/6.4):Math.min(vh*.72/6,vw/9);
  const tx=phone?0:side*vw*.27;
- const ty=phone?.56*k:(i===0?-vh*.1:-.2);
+ const ty=phone?.56*k:-.2;
  const d=tx-bot.position.x;
  bot.position.x=L(bot.position.x,tx,.05);
  bot.position.y=L(bot.position.y,ty,.08)+Math.sin(t*2)*.05*k;
