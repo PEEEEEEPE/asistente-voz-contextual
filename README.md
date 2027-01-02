@@ -40,5 +40,8 @@ Un modelo local consume bastante RAM mientras está cargado.
 ## Actualizaciones
 Se actualiza sola cuando no la estás usando y verifica la huella SHA-256 de la descarga. Puedes comprobar que un .exe salió de este código con `gh attestation verify AsistentePC.exe -R PEEEEEEPE/asistente-voz-contextual`. Para desactivarlo: `no actualizar solo`.
 
+## Descargar
+https://peeeeeepe.github.io/asistente-voz-contextual/descargar/
+
 ## Android
 Abre https://peeeeeepe.github.io/asistente-voz-contextual/app/ en Chrome y elige **Instalar app** (o *Agregar a pantalla principal*). Abre sin internet; la IA necesita conexión y tu clave de Groq.
