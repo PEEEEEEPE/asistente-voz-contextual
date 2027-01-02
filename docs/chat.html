@@ -8,8 +8,8 @@ header{display:flex;gap:10px;align-items:center;padding:12px;font-weight:bold;ba
 p.yo{margin-left:auto;background:#005c4b}
 p small{display:block;text-align:right;font-size:11px;opacity:.6;margin-top:4px}footer{display:flex;gap:8px;padding:10px}
 input[type=text]{flex:1;min-width:0;border:0;border-radius:20px;padding:12px;font-size:16px}button,label{border:0;border-radius:20px;padding:12px;background:#00a884;color:#000}</style>
-<header><div class="c" id="f"><i></i><i></i></div><span style="flex:1">Mi IA<br><small id="st" style="font-weight:normal;opacity:.6">en línea</small></span><button id="del">🗑</button></header><div id="m"></div>
-<footer><label>📷<input type="file" accept="image/*" id="img" hidden></label><input type="text" id="q" placeholder="Pregúntame..."><button id="s">➤</button></footer>
+<header><div class="c" id="f"><i></i><i></i></div><span style="flex:1">Mi IA<br><small id="st" style="font-weight:normal;opacity:.6">en línea</small></span><a href="privacidad.html" style="color:#fff;font-size:12px;font-weight:normal">Privacidad</a><button id="del" aria-label="Borrar chat">🗑</button></header><div id="m"></div>
+<footer><label tabindex="0" role="button" aria-label="Adjuntar foto" onkeydown="if(event.key==='Enter')this.click()">📷<input type="file" accept="image/*" id="img" hidden></label><input type="text" id="q" aria-label="Mensaje" placeholder="Pregúntame..."><button id="s" aria-label="Enviar">➤</button></footer>
 <script>
 const $=id=>document.getElementById(id);
 let chat=[];try{chat=JSON.parse(localStorage.getItem("chat"))||[]}catch(e){}

@@ -29,6 +29,8 @@ Para usar otra API compatible con OpenAI, define también `AI_URL` y `AI_KEY`. N
 Un modelo local consume bastante RAM mientras está cargado.
 
 ## Privacidad
+[Política de privacidad y términos](https://peeeeeepe.github.io/asistente-voz-contextual/privacidad.html)
+
 - Tu voz se envía a Groq solo si conectas la IA. Antes de enviar tu pantalla o tus mensajes, la app pide permiso.
 - Las preguntas a la IA incluyen el título de la ventana activa.
 - Si preguntas por tus tareas o entregas, Lumi pide permiso antes de enviarlas.
