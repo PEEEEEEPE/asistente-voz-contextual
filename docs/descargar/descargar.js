@@ -9,30 +9,42 @@ fetch("https://api.github.com/repos/PEEEEEEPE/asistente-voz-contextual/releases/
   })
   .catch(() => {});
 
-// Movimiento al bajar (se omite si el sistema pide menos animación)
-const calma = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pasos = [...document.querySelectorAll(".paso")], capas = document.querySelectorAll(".pila img");
+// Lumi te acompaña al bajar: viaja entre secciones y cambia de gesto
+const robot = document.getElementById("robot");
+const paradas = [...document.querySelectorAll(".parada")];
+const quieto = matchMedia("(max-width: 900px), (prefers-reduced-motion: reduce)");
+const portada = paradas[0];
 
-// La captura fija cambia según la función que estás leyendo
-const mirar = new IntersectionObserver(entradas => entradas.forEach(e => {
-  if (e.isIntersecting) capas.forEach((img, i) => img.classList.toggle("ve", i === pasos.indexOf(e.target)));
-}), { rootMargin: "-50% 0px -50% 0px" });
-pasos.forEach(p => mirar.observe(p));
-
-if (!calma) {
-  const entra = new IntersectionObserver(entradas => entradas.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.remove("espera"); entra.unobserve(e.target); }
-  }), { threshold: 0.08 });
-  pasos.concat([...document.querySelectorAll(".descarga")]).forEach(el => {
-    el.classList.add("aparece");
-    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("espera"); entra.observe(el); }
-  });
-  // La primera captura se endereza conforme bajas
-  const vitrina = document.getElementById("vitrina");
-  const inclinar = () => {
-    const falta = Math.max(0, 1 - scrollY / (innerHeight * 0.7));
-    vitrina.style.transform = "perspective(1400px) rotateX(" + falta * 9 + "deg) scale(" + (1 - falta * 0.04) + ")";
-  };
-  addEventListener("scroll", inclinar, { passive: true });
-  inclinar();
+// En el teléfono y sin animaciones, el robot queda quieto en la portada
+function acomodar() {
+  if (quieto.matches) { if (robot.parentElement !== portada) portada.insertBefore(robot, portada.querySelector(".intro")); robot.dataset.pose = "hola"; }
+  else { if (robot.parentElement !== document.body) document.body.insertBefore(robot, portada); mover(); }
 }
+
+function mover() {
+  if (quieto.matches) return;
+  // dónde estamos entre una parada y la siguiente
+  const entrada = innerHeight * 0.95; // empieza a moverse antes de que llegue el título
+  let i = 0;
+  while (i < paradas.length - 1 && paradas[i + 1].getBoundingClientRect().top < entrada) i++;
+  const a = paradas[Math.max(0, i - 1)].dataset, b = paradas[i].dataset;
+  const avance = i === 0 ? 1 : Math.min(1, Math.max(0, (entrada - paradas[i].getBoundingClientRect().top) / (innerHeight * 0.6)));
+  const suave = avance * avance * (3 - 2 * avance);
+  const valor = k => Number(a[k]) + (Number(b[k]) - Number(a[k])) * suave;
+  const escala = Math.min(valor("t"), (innerHeight - 90) / (robot.offsetHeight || 1));
+  const x = innerWidth * valor("x") / 100 - robot.offsetWidth / 2;
+  let y = innerHeight * valor("y") / 100 - robot.offsetHeight / 2;
+  // se queda con la sección final en vez de tapar el pie
+  y += Math.min(0, paradas[paradas.length - 1].getBoundingClientRect().bottom - innerHeight * 0.85);
+  robot.style.transform = "translate(" + x + "px," + y + "px) scale(" + escala + ")";
+  robot.dataset.pose = avance > 0.5 ? b.pose : a.pose;
+}
+
+// Los ojos siguen el puntero
+addEventListener("pointermove", e => {
+  const r = robot.getBoundingClientRect(), limite = v => Math.max(-1, Math.min(1, v));
+  robot.querySelector(".cara").style.transform = "translate(" + limite((e.clientX - r.left - r.width / 2) / 400) * 9 + "px," + limite((e.clientY - r.top - r.height / 3) / 400) * 7 + "px)";
+}, { passive: true });
+addEventListener("scroll", mover, { passive: true });
+addEventListener("resize", acomodar);
+acomodar();

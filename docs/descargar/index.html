@@ -3,36 +3,64 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.github.com">
 <meta name="referrer" content="no-referrer">
-<title>Lumi: descarga</title>
+<title>Lumi: tu compañera de estudio y trabajo</title>
 <link rel="icon" href="../app/icon-192.png">
 <link rel="stylesheet" href="estilo.css">
-<header class="barra"><a class="marca" href="#"><img src="../app/icon-192.png" alt="" width="32" height="32">Lumi</a><a href="#descargar">Descargar</a></header>
-<section class="portada">
-<h1>La tarea es el viernes.<br><em>Empieza hoy.</em></h1>
-<div class="intro"><p>Lumi es un programa gratuito para Windows que ordena tus entregas, te ayuda a repasar y guarda tus apuntes. Tiene versión para Android.</p>
-<p><a class="b" href="#descargar">Descargar gratis</a> <a class="sec" href="#recorrido">Verla por dentro</a></p></div>
-<figure class="ventana" id="vitrina"><img src="hoy.webp" alt="La pantalla principal de Lumi" width="1028" height="681"><figcaption>Capturas reales, con datos de ejemplo.</figcaption></figure>
+<header class="barra"><a class="marca" href="#"><img src="../app/icon-192.png" alt="" width="32" height="32">Lumi</a>
+<nav aria-label="Secciones"><a href="#orden">Qué hace</a><a href="#habla">Cómo hablarle</a></nav><a class="b" href="#descargar">Descargar</a></header>
+<div id="robot" data-pose="hola" aria-hidden="true"><svg viewBox="0 0 320 420">
+<defs>
+<linearGradient id="casco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D5DCE6"/><stop offset="1" stop-color="#8F9AAA"/></linearGradient>
+<radialGradient id="luz"><stop offset="0" stop-color="#63C5E0" stop-opacity=".7"/><stop offset="1" stop-color="#63C5E0" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse class="charco" cx="160" cy="396" rx="96" ry="17" fill="url(#luz)"/>
+<g class="flota">
+<path class="chispa" d="M160 4 L169 20 L160 36 L151 20 Z" fill="#63C5E0"/>
+<path d="M104 238 Q160 216 216 238 Q226 318 160 362 Q94 318 104 238 Z" fill="url(#casco)"/>
+<circle class="pecho" cx="160" cy="280" r="15" fill="#07090C"/><circle class="pecho" cx="160" cy="280" r="7" fill="#63C5E0"/>
+<g class="cabeza">
+<rect x="34" y="112" width="22" height="58" rx="11" fill="#63C5E0"/><rect x="264" y="112" width="22" height="58" rx="11" fill="#63C5E0"/>
+<rect x="48" y="44" width="224" height="188" rx="74" fill="url(#casco)"/>
+<rect x="70" y="68" width="180" height="138" rx="50" fill="#07090C"/>
+<g class="cara">
+<g class="ojos" fill="#4FF0FF"><rect x="104" y="108" width="34" height="42" rx="15"/><rect x="182" y="108" width="34" height="42" rx="15"/></g>
+<g class="contentos" fill="none" stroke="#4FF0FF" stroke-width="10" stroke-linecap="round"><path d="M104 138 Q121 110 138 138"/><path d="M182 138 Q199 110 216 138"/></g>
+<path class="boca" d="M139 170 Q160 188 181 170" fill="none" stroke="#4FF0FF" stroke-width="8" stroke-linecap="round"/>
+</g></g>
+<g class="mano izq"><rect x="46" y="262" width="36" height="58" rx="18" fill="url(#casco)"/></g>
+<g class="mano der"><rect x="238" y="262" width="36" height="58" rx="18" fill="url(#casco)"/></g>
+</g></svg></div>
+<section class="portada parada" data-x="50" data-y="66" data-t=".8" data-pose="hola">
+<h1>Tu compañera<span>de estudio</span></h1>
+<div class="intro"><p>Lumi vive en tu computadora: ordena tus entregas, te ayuda a repasar y guarda tus apuntes. Gratis.</p>
+<p><a class="b" href="#descargar">Descargar gratis</a> <a class="b claro" href="#orden">Conocer a Lumi</a></p></div>
 </section>
-<section class="recorrido" id="recorrido">
-<div class="textos">
-<article class="paso"><h2>Abres y ya sabes qué toca</h2><p>Tus entregas más cercanas, las tareas sueltas y la semana en una sola pantalla.</p><img src="hoy.webp" alt="Pantalla Hoy con entregas, tareas y calendario de la semana" width="1028" height="681" loading="lazy"></article>
-<article class="paso"><h2>El ensayo, en pasos pequeños</h2><p>Pon qué entregas y para cuándo. Lumi reparte el trabajo en días y te avisa antes de que venza.</p><img src="entregas.webp" alt="Entregas divididas en pasos con fecha" width="1028" height="681" loading="lazy"></article>
-<article class="paso"><h2>Repasa lo que se te olvida</h2><p>Tarjetas de memoria que vuelven según cómo respondes, plan de estudio y reloj de examen.</p><img src="repaso.webp" alt="Tarjetas de memoria, plan de estudio y reloj de examen" width="1028" height="681" loading="lazy"></article>
-<article class="paso"><h2>Del borrador al documento</h2><p>Abre un PDF o un Word, resúmelo o corrígelo con la IA y guarda el resultado.</p><img src="escritura.webp" alt="Editor de texto con botones para resumir, corregir y traducir" width="1028" height="681" loading="lazy"></article>
-<article class="paso"><h2>La cita, sin pelearte con el formato</h2><p>Llena lo que tengas y elige APA, IEEE o MLA. Revísala con la guía que te pidan.</p><img src="citas.webp" alt="Formulario para crear citas en APA, IEEE o MLA" width="1028" height="681" loading="lazy"></article>
-<article class="paso"><h2>Apuntes que quedan en tu equipo</h2><p>Escribe o dicta en clase. Las notas del panel se guardan cifradas para tu usuario de Windows.</p><img src="notas.webp" alt="Notas de clases y reuniones" width="1028" height="681" loading="lazy"></article>
-</div>
-<div class="fija" aria-hidden="true"><div class="pila ventana"><img src="hoy.webp" alt="" width="1028" height="681" class="ve"><img src="entregas.webp" alt="" width="1028" height="681"><img src="repaso.webp" alt="" width="1028" height="681"><img src="escritura.webp" alt="" width="1028" height="681"><img src="citas.webp" alt="" width="1028" height="681"><img src="notas.webp" alt="" width="1028" height="681"></div></div>
-</section>
-<section class="descarga aparece" id="descargar">
-<h2>Descárgala</h2>
+<ul class="datos"><li>Sin cuenta</li><li>Código público</li><li>Windows y Android</li><li>IA opcional</li></ul>
+<section class="tramo parada" id="orden" data-x="23" data-y="56" data-t=".92" data-pose="senala">
+<h2>Menos enredo<span>más tiempo para ti</span></h2>
+<div class="cartas derecha">
+<article class="carta"><p class="tag">Organiza</p><h3>Tu semana, a la vista</h3><p>Pon qué entregas y para cuándo. Lumi lo parte en pasos y te avisa antes de que venza.</p><img src="entregas.webp" alt="Entregas divididas en pasos con fecha" width="1028" height="681" loading="lazy"></article>
+<article class="carta"><p class="tag">Repasa</p><h3>Lo que se te olvida, vuelve</h3><p>Las tarjetas que fallas regresan antes. También arma tu plan y cuenta el tiempo del examen.</p><img src="repaso.webp" alt="Tarjetas de memoria y plan de estudio" width="1028" height="681" loading="lazy"></article>
+<article class="carta"><p class="tag">Escribe</p><h3>Del borrador a la entrega</h3><p>Resume, corrige o traduce con la IA, y guarda en Word o PDF.</p><img src="escritura.webp" alt="Editor con botones para resumir y corregir" width="1028" height="681" loading="lazy"></article>
+<article class="carta"><p class="tag">Cita</p><h3>APA, IEEE o MLA</h3><p>Llena los datos que tengas y copia la cita. Revísala con la guía que te pidan.</p><img src="citas.webp" alt="Formulario para crear citas" width="1028" height="681" loading="lazy"></article>
+</div></section>
+<section class="tramo parada" id="habla" data-x="77" data-y="56" data-t=".92" data-pose="piensa">
+<h2>Háblale a Lumi<span>y ella se mueve</span></h2>
+<div class="cartas">
+<article class="carta"><p class="tag">Paso 1</p><h3>Dilo como te salga</h3><p>Pulsa Ctrl + Alt + Espacio y habla, o escribe.</p><p class="dicho">avísame en 20 minutos</p></article>
+<article class="carta"><p class="tag">Paso 2</p><h3>Lumi lo entiende</h3><p>Las órdenes sencillas las reconoce al momento. Para lo demás usa la IA, con tu clave gratuita.</p><p class="dicho">resume esto</p></article>
+<article class="carta"><p class="tag">Paso 3</p><h3>Y se pone a trabajar</h3><p>Si algo va a salir de tu equipo o cambiar cosas, primero te pregunta.</p><p class="dicho">Lumi: ¿Lo permites?</p></article>
+</div></section>
+<section class="cierre parada" id="descargar" data-x="80" data-y="52" data-t=".8" data-pose="listo">
+<h2>Deja el desorden<span>empieza hoy</span></h2>
 <div class="opciones">
 <div><h3>Windows</h3><p>64 bits. No hay que instalar nada más.</p>
 <a class="b" href="https://github.com/PEEEEEEPE/asistente-voz-contextual/releases/latest/download/AsistentePC.exe">Descargar para Windows</a>
 <p><small id="version">Desde las versiones publicadas en GitHub.</small></p></div>
 <div><h3>Android</h3><p>En Chrome: "Instalar app" o "Agregar a pantalla principal".</p>
 <a class="b claro" href="../app/">Abrir en Android</a></div>
-</div>
+</div></section>
+<section class="info">
 <h3>Si Windows muestra un aviso</h3>
 <p>Lumi todavía no está firmada, así que Windows puede avisar que no reconoce al editor. Continúa solo si la descargaste desde esta página: pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Nunca apagues tu antivirus para usarla.</p>
 <h3>Comprueba tu descarga</h3>
