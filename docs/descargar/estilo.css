@@ -35,6 +35,12 @@ h1 span,h2 span{display:block;color:#454C58}
 code{word-break:break-all;font-size:14px}small{color:var(--suave)}
 footer{border-top:1px solid var(--linea);margin-top:64px;padding-top:16px;padding-bottom:32px;font-size:15px}
 
+.llave{padding:14vh 5vw 8vh;min-height:80vh}.pasos{max-width:620px;margin-top:6vh}
+.pasos h3{font-size:24px;letter-spacing:-.02em;margin:32px 0 8px;color:var(--luz)}.pasos li{margin-bottom:8px}
+.anillo{animation:flota 4.5s ease-in-out infinite reverse}
+.latido{animation:latido 2.4s ease-in-out infinite;transform-origin:160px 288px}@keyframes latido{50%{transform:scale(1.35);opacity:.05}}
+[data-pose=listo] .mejillas{opacity:.6}
+
 /* robot */
 #robot{position:fixed;left:0;top:0;width:min(30vw,390px);z-index:3;pointer-events:none;will-change:transform}
 #robot svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 30px 30px #0009)}

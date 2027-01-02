@@ -11,9 +11,11 @@ static class Keys
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AsistentePC");
     public static readonly string[] Steps =
     {
+        "Qué es: una llave personal de Groq para que Lumi use la IA a tu nombre. Es gratis, con límites.",
         "1.  Pulsa \"Conectar la IA\": se abre la página de Groq. Entra con Google o tu correo.",
-        "2.  Pulsa \"Create API Key\" y copia la clave. Lumi la detecta y se conecta sola.",
-        "Es gratis y es solo tuya: no la compartas."
+        "2.  Pulsa \"Create API Key\" y ponle de nombre Lumi.",
+        "3.  Copia la llave (empieza con gsk_). Lumi la detecta y la guarda cifrada: no tienes que pegarla.",
+        "No la compartas: es solo tuya."
     };
 
     static string Saved => Path.Combine(Folder, "clave.dat");
