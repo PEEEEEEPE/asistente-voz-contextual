@@ -1,15 +1,15 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://api.groq.com">
-<title>Lumi</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#EDE8DF">
-<style>body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#F7F4EE;color:#23211E;font:16px system-ui,sans-serif}
-header{display:flex;gap:10px;align-items:center;padding:12px;background:#EDE8DF;border-bottom:1px solid #DDD6CA}header b{font:22px Georgia,serif}header img{width:44px;height:44px;border-radius:12px}header b{flex:1}
-#m{flex:1;overflow:auto;padding:12px}p{white-space:pre-wrap;padding:10px 14px;border-radius:10px;background:#FFFDF9;border:1px solid #DDD6CA;width:fit-content;max-width:85%}p{line-height:1.6;margin:18px 0;animation:sube .26s ease-out}@keyframes sube{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){p{animation:none}}p.yo{margin-left:auto;background:#1D5C7A;border-color:#1D5C7A;color:#fff}
-nav{display:flex;gap:8px;overflow-x:auto;padding:0 10px}nav button{white-space:nowrap;background:#FFFDF9;color:#23211E;border:1px solid #CFC7B9}
-footer{display:flex;gap:10px;padding:14px 10px}input{flex:1;min-width:0;border:1px solid #CFC7B9;border-radius:8px;padding:12px;background:#FFFDF9;color:#23211E;font-size:16px}
-button{border:0;border-radius:8px;padding:12px 14px;background:#1D5C7A;color:#fff}</style>
+<title>Lumi</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0D0F12">
+<style>:root{color-scheme:dark}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#121418;color:#ECEEF2;font:16px system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:12px;background:#0D0F12;border-bottom:1px solid #2A2F38}header b{font:22px Georgia,serif}header img{width:44px;height:44px;border-radius:12px}header b{flex:1}
+#m{flex:1;overflow:auto;padding:12px}p{white-space:pre-wrap;padding:10px 14px;border-radius:10px;background:#1A1D23;border:1px solid #2A2F38;width:fit-content;max-width:85%}p{line-height:1.6;margin:18px 0;animation:sube .26s ease-out}@keyframes sube{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){p{animation:none}}p.yo{margin-left:auto;background:#63C5E0;border-color:#63C5E0;color:#08151B}
+nav{display:flex;gap:8px;overflow-x:auto;padding:0 10px}nav button{white-space:nowrap;background:#1A1D23;color:#ECEEF2;border:1px solid #39404B}
+footer{display:flex;gap:10px;padding:14px 10px}input{flex:1;min-width:0;border:1px solid #39404B;border-radius:8px;padding:12px;background:#1A1D23;color:#ECEEF2;font-size:16px}
+button{border:0;border-radius:8px;padding:12px 14px;background:#63C5E0;color:#08151B;font-weight:600}</style>
 <header><img src="icon-192.png" alt=""><b>Lumi</b><button id="key" aria-label="Clave de IA">🔑</button></header><div id="m" aria-live="polite"></div>
 <nav id="chips" aria-label="Atajos"></nav>
 <footer><button id="mic" aria-label="Hablar" hidden>🎤</button><input id="q" aria-label="Mensaje" placeholder="Escríbele a Lumi…"><button id="send" aria-label="Enviar">➤</button></footer>
-<a href="../privacidad.html" style="text-align:center;font-size:13px;color:#1D5C7A;padding-bottom:8px">Privacidad y términos</a>
+<a href="../privacidad.html" style="text-align:center;font-size:13px;color:#63C5E0;padding-bottom:8px">Privacidad y términos</a>
 <script src="lumi.js"></script>
 <script src="app.js"></script></html>

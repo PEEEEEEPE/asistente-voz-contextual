@@ -1,4 +1,4 @@
-:root{--papel:#F7F4EE;--arena:#EDE8DF;--tinta:#23211E;--suave:#5F5A52;--azul:#1D5C7A;--linea:#DDD6CA}
+:root{color-scheme:dark;--papel:#121418;--arena:#0D0F12;--tinta:#ECEEF2;--suave:#9AA3AF;--azul:#63C5E0;--linea:#2A2F38}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.65 system-ui,"Segoe UI",sans-serif}
 h1,h2,h3,.marca{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.15}
@@ -9,10 +9,10 @@ img{max-width:100%;height:auto}
 .portada{padding:9vh 5vw 12vh;max-width:1160px;margin:auto;overflow:hidden}
 h1{font-size:clamp(40px,7.2vw,88px);margin:0 0 32px;letter-spacing:-.015em}h1 em{color:var(--azul)}
 .intro{max-width:520px;margin:0 0 56px auto}
-.b{display:inline-block;background:var(--azul);color:#fff;text-decoration:none;border:1px solid var(--azul);border-radius:6px;padding:12px 24px;transition:transform .2s,background .2s}
-.b:hover{background:#15485F;transform:translateY(-2px)}.b.claro{background:transparent;color:var(--azul)}.b.claro:hover{background:#fff}
+.b{display:inline-block;background:var(--azul);color:#08151B;font-weight:600;text-decoration:none;border:1px solid var(--azul);border-radius:6px;padding:12px 24px;transition:transform .2s,background .2s}
+.b:hover{background:#8AD6EA;transform:translateY(-2px)}.b.claro{background:transparent;color:var(--azul)}.b.claro:hover{background:#1A1D23}
 .sec{margin-left:18px}
-.ventana{margin:0;border:1px solid #CFC7B9;border-radius:12px;overflow:hidden;box-shadow:0 30px 60px -30px #4a3f2b55;background:var(--papel)}
+.ventana{margin:0;border:1px solid #39404B;border-radius:12px;overflow:hidden;box-shadow:0 30px 60px -30px #000000cc;background:var(--papel)}
 .ventana>img{display:block;width:100%}
 figcaption{font-size:14px;color:var(--suave);padding:8px 16px;border-top:1px solid var(--linea)}
 .recorrido{background:var(--arena);padding:0 5vw;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:5vw}
@@ -35,7 +35,7 @@ footer{border-top:1px solid var(--linea);margin-top:64px;padding-top:16px;paddin
 @media (max-width:800px){
 .recorrido{display:block;padding:32px 5vw}.fija{display:none}
 .paso{min-height:0;padding:36px 0}
-.paso img{display:block;width:100%;margin-top:20px;border:1px solid #CFC7B9;border-radius:8px}
+.paso img{display:block;width:100%;margin-top:20px;border:1px solid #39404B;border-radius:8px}
 .intro{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

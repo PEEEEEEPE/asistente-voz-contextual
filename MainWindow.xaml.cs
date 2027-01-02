@@ -77,6 +77,7 @@ public partial class MainWindow : Window
     {
         Keys.Load();
         InitializeComponent();
+        Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = Theme.Styles()[typeof(System.Windows.Controls.Primitives.ScrollBar)];
         Protect();
         Update.CleanOld();
         giveUp.Tick += (_, _) => { giveUp.Stop(); if (VoiceOnly && Input.Text.Length == 0) { listening = false; Hide(); } };
